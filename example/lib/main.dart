@@ -124,14 +124,15 @@ class _MyHomePageState extends State<MyHomePage> {
   //Custom app version comparator.
   Future<void> customCompareVersion() async {
     _setLoading(true);
+    String? updateLink;
     final result = await VersionComparator.instance.customCompare(
       localVersion: '2.0.45',
       store: MyStoreModel(appId: 'com.mars.FocusId'),
-      customUpdateLink: (body) => 'YOU CAN ADD CUSTOM UPDATE LINK',
+      customUpdateLink: (_) => updateLink ?? _exampleUpdateLink,
       onConvertVersion: (responseBody) {
-        final result = MyVersionConvertManager()
-            .convert(MyVersionResponseModel.fromResponse(responseBody));
-        return result.data;
+        final response = MyVersionResponseModel.fromResponse(responseBody);
+        updateLink = response.updateLink;
+        return MyVersionConvertManager().convert(response).data;
       },
     );
 
@@ -206,11 +207,14 @@ class _MyHomePageState extends State<MyHomePage> {
     await _showVersionDialog(responseModel);
   }
 
+  static const _exampleUpdateLink =
+      'https://apps.apple.com/tr/app/focus/id1531322770';
+
   VersionResponseModel get _getResponseExample {
     return VersionResponseModel(
       localVersion: '1.0.0',
       storeVersion: '1.0.1',
-      updateLink: 'https://wwww.google.com/',
+      updateLink: _exampleUpdateLink,
     );
   }
 }

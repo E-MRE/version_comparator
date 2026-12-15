@@ -28,7 +28,8 @@ class CheckVersionProgressDialog extends StatelessWidget {
       height: double.infinity,
       width: double.infinity,
       padding: EdgeInsets.zero,
-      color: backgroundColor ?? Colors.black.withOpacity(kTransparentBlack),
+      color: backgroundColor ??
+          Colors.black.withAlpha((255 * kTransparentBlack).round()),
       child: AlertDialog(
         alignment: Alignment.center,
         content: ColumnBySpace(

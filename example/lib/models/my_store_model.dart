@@ -10,5 +10,5 @@ class MyStoreModel extends BaseStoreModel {
   String get storeUrl => 'https://itunes.apple.com/lookup';
 
   @override
-  String get versionQuery => 'bundleId=com.mars.FocusId';
+  String get versionQuery => 'bundleId=$appId&country=tr';
 }
