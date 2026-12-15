@@ -1,5 +1,19 @@
 class RegExpHelper {
-  static RegExp get androidVersionRegExp => RegExp(r',\[\[\["([0-9,\.]*)"]],');
+  static const _identifier = r'[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*';
+  static const _playVersion = r'\[\[\["(\d+(?:\.\d+)*[a-zA-Z]*'
+      '(?:-$_identifier)?(?:\\+$_identifier)?'
+      r')"\]\],';
+  static final _keyedVersion = RegExp(r'"141"\s*:\s*' + _playVersion);
+  static final androidVersionRegExp =
+      RegExp(r'(?:,|"141"\s*:)\s*' + _playVersion);
+
+  /// Prefer the explicit Play version field over unrelated numeric arrays.
+  static String? androidVersion(String body) {
+    final match =
+        _keyedVersion.firstMatch(body) ?? androidVersionRegExp.firstMatch(body);
+    return match?[1];
+  }
+
   static RegExp get androidVersionWithAlphabetRegExp =>
       RegExp(r'<div class="reAt0">[0-9.a-zA-Z]+<\/div>');
   static RegExp get onlyNumericVersionRegExp => RegExp(r'[0-9.]');

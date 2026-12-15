@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:http/http.dart' as http;
 
 import '../../models/entities/entity_model.dart';
@@ -10,18 +12,15 @@ import '../../utils/results/result.dart';
 import '../abstracts/remote_data_service.dart';
 
 class HttpRemoteDataManager extends RemoteDataService {
-  HttpRemoteDataManager() : _client = http.Client();
-
   Uri getUri(ServiceParameterModel parameterModel) =>
       Uri.parse(parameterModel.getUrl());
-
-  final http.Client _client;
 
   @override
   Future<DataResult<String>> getData(
       GetDataServiceParameterModel parameterModel) async {
+    final client = http.Client();
     try {
-      final response = await _client
+      final response = await client
           .get(getUri(parameterModel),
               headers: parameterModel.header ?? baseHeader)
           .timeout(parameterModel.timeoutDuration);
@@ -31,16 +30,20 @@ class HttpRemoteDataManager extends RemoteDataService {
           : DataResult.error(message: kInfoMessage.getDataError);
     } catch (exception) {
       return DataResult.error(message: exception.toString());
+    } finally {
+      client.close();
     }
   }
 
   @override
   Future<Result> sendData<TData extends EntityModel<TData>>(
       SendDataServiceParameterModel<TData> parameterModel) async {
+    final client = http.Client();
     try {
-      final response = await _client
+      final response = await client
           .post(getUri(parameterModel),
-              headers: parameterModel.header ?? baseHeader)
+              headers: {...baseHeader, ...?parameterModel.header},
+              body: jsonEncode(parameterModel.body.toJson()))
           .timeout(parameterModel.timeoutDuration);
 
       return response.statusCode == kHttpStatusOK
@@ -48,6 +51,8 @@ class HttpRemoteDataManager extends RemoteDataService {
           : DataResult.error(message: kInfoMessage.sendDataError);
     } catch (exception) {
       return DataResult.error(message: exception.toString());
+    } finally {
+      client.close();
     }
   }
 }

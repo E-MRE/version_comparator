@@ -7,6 +7,9 @@ class IosVersionConvertManager
     extends VersionConvertService<IosVersionEntityModel> {
   @override
   DataResult<String> convert(IosVersionEntityModel entity) {
+    if (entity.resultCount == 0 || (entity.results?.isEmpty ?? true)) {
+      return DataResult.error(message: kErrorMessage.appNotFound);
+    }
     if (entity.storeVersion.isEmpty) {
       return DataResult.error(message: kErrorMessage.versionNotMatch);
     }

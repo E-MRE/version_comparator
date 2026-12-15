@@ -8,6 +8,8 @@ import 'version_compare_service.dart';
 
 abstract class HuaweiVersionCompareService extends VersionCompareByQueryService
     with HttpHeaderKeyValueMixin {
+  HuaweiVersionCompareService({super.customLocalVersion});
+
   Future<DataResult<String>> getInterfaceCode() async {
     final result = await dataService.getData(
       GetDataServiceParameterModel(

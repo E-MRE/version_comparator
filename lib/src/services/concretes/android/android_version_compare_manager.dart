@@ -11,6 +11,7 @@ import 'android_version_convert_manager.dart';
 
 class AndroidVersionCompareManager extends VersionCompareByQueryService {
   AndroidVersionCompareManager({
+    super.customLocalVersion,
     required this.dataService,
     required this.versionConvertService,
     required String bundleId,
@@ -21,7 +22,8 @@ class AndroidVersionCompareManager extends VersionCompareByQueryService {
     required String bundleId,
   })  : store = AndroidStoreModel(bundleId),
         dataService = HttpRemoteDataManager(),
-        versionConvertService = versionConvertService ?? AndroidVersionConvertManager();
+        versionConvertService =
+            versionConvertService ?? AndroidVersionConvertManager();
 
   @override
   final BaseStoreModel store;
@@ -32,18 +34,12 @@ class AndroidVersionCompareManager extends VersionCompareByQueryService {
   final VersionConvertService versionConvertService;
 
   @override
-  Future<DataResult<VersionResponseModel>> getVersion({Map<String, String>? customHeader}) async {
-    final bundleIdResult = await getBundleId();
-    if (bundleIdResult.isNotSuccess) {
-      return DataResult.error(message: bundleIdResult.message);
-    }
-
-    return getVersionByQuery(
+  Future<DataResult<VersionResponseModel>> getVersion(
+      {Map<String, String>? customHeader}) async {
+    return getConvertedVersion<EmptyEntityModel>(
+      fromResponse: EmptyEntityModel.fromResponse,
+      converter: versionConvertService,
       customHeader: customHeader,
-      onConvertVersion: (responseBody) {
-        final versionResult = versionConvertService.convert(EmptyEntityModel.fromResponse(responseBody));
-        return versionResult.data;
-      },
     );
   }
 }

@@ -7,13 +7,22 @@ import '../../abstracts/remote_data_service.dart';
 import '../../abstracts/version_compare_service.dart';
 import '../../abstracts/version_convert_service.dart';
 import '../http_remote_data_manager.dart';
+import 'ios_version_convert_manager.dart';
 
 class IosVersionCompareManager extends VersionCompareByQueryService {
-  IosVersionCompareManager({required this.dataService, required String bundleId}) : store = IosStoreModel(bundleId);
+  IosVersionCompareManager(
+      {super.customLocalVersion,
+      required this.dataService,
+      required String bundleId})
+      : versionConvertService = IosVersionConvertManager(),
+        store = IosStoreModel(bundleId);
 
-  IosVersionCompareManager.httpService({VersionConvertService? versionConvertService, required String bundleId})
+  IosVersionCompareManager.httpService(
+      {VersionConvertService? versionConvertService, required String bundleId})
       : store = IosStoreModel(bundleId),
-        dataService = HttpRemoteDataManager();
+        dataService = HttpRemoteDataManager(),
+        versionConvertService =
+            versionConvertService ?? IosVersionConvertManager();
 
   @override
   final BaseStoreModel store;
@@ -21,17 +30,17 @@ class IosVersionCompareManager extends VersionCompareByQueryService {
   @override
   final RemoteDataService dataService;
 
-  @override
-  Future<DataResult<VersionResponseModel>> getVersion({Map<String, String>? customHeader}) async {
-    final bundleIdResult = await getBundleId();
-    if (bundleIdResult.isNotSuccess) {
-      return DataResult.error(message: bundleIdResult.message);
-    }
+  final VersionConvertService versionConvertService;
 
-    return getVersionByQuery(
+  @override
+  Future<DataResult<VersionResponseModel>> getVersion(
+      {Map<String, String>? customHeader}) async {
+    return getConvertedVersion<IosVersionEntityModel>(
+      fromResponse: (body) =>
+          IosVersionEntityModel.fromResponse(body, bundleId: store.appId),
+      converter: versionConvertService,
+      updateLink: (entity) => entity.storeUrl,
       customHeader: customHeader,
-      customUpdateLink: (body) => IosVersionEntityModel.fromResponse(body).storeUrl,
-      onConvertVersion: (responseBody) => IosVersionEntityModel.fromResponse(responseBody).storeVersion,
     );
   }
 }

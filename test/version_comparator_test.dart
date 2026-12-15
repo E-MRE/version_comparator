@@ -1,60 +1,42 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:version_comparator/version_comparator.dart';
 
 void main() {
-  test(
-      'Compare equality of Android app version and store version with customVersionCompare test',
-      () async {
-    final result = await VersionComparator.instance.customCompare(
-      localVersion: 'ADD_YOUR_APP_LOCAL_VERSION',
-      store: AndroidStoreModel('ADD_YOUR_BUNDLE_ID'),
-      customUpdateLink: (responseBody) => 'Custom app update link. (Optional)',
-      onConvertVersion: (responseBody) =>
-          'Convert store version from response.body',
-    );
-
-    expect(result.isSuccess, true);
-    expect(result.data == null, false);
-    expect(result.data?.isAppVersionOld ?? true, false);
-  });
-
-  test(
-      'Compare equality of iOS app version and store version with customVersionCompare test',
-      () async {
-    final result = await VersionComparator.instance.customCompare(
-      localVersion: 'ADD_YOUR_APP_LOCAL_VERSION',
-      store: IosStoreModel('ADD_YOUR_BUNDLE_ID'),
-      customUpdateLink: (responseBody) => 'Custom app update link. (Optional)',
-      onConvertVersion: (responseBody) =>
-          'Convert store version from response.body',
-    );
-
-    expect(result.isSuccess, true);
-    expect(result.data == null, false);
-    expect(result.data?.isAppVersionOld ?? true, false);
-  });
-
-  test(
-      'Compare equality of Huawei app version and store version with customVersionCompare test',
-      () async {
-    final result = await VersionComparator.instance.customCompare(
-      localVersion: 'ADD_YOUR_APP_LOCAL_VERSION',
-      store: HuaweiStoreModel('ADD_YOUR_HUAWEI_APP_ID_FROM_APP_GALLERY'),
-      customUpdateLink: (responseBody) => 'Custom app update link. (Optional)',
-
-      ///convert response body for app version. You can convert response body using HuaweiVersionConverter for Huawei
-      onConvertVersion: (responseBody) =>
-          'Convert store version from response.body',
-
-      ///get interface code from HuaweiVersionComparatorManager.
-      ///interface code format --> '$interfaceCode_${DateTime.now().millisecondsSinceEpoch}'
-      customHeader: Map.fromEntries([
-        const MapEntry('Interface-Code', 'ADD_INTERFACE_CODE_WITH_TIMESTAMP')
-      ]),
-    );
-
-    expect(result.isSuccess, true);
-    expect(result.data == null, false);
-    expect(result.data?.isAppVersionOld ?? true, false);
-  });
+  const bundle = 'com.example.app';
+  const link = 'https://example.org/update';
+  for (final (store, query) in [
+    (AndroidStoreModel(bundle), 'id=$bundle'),
+    (IosStoreModel(bundle), 'bundleId=$bundle'),
+    (HuaweiStoreModel('C123'), 'method=internal.getTabDetail&uri=app%7CC123'),
+  ]) {
+    test('customCompare uses the supplied callbacks for ${store.runtimeType}',
+        () async {
+      final headers =
+          store is HuaweiStoreModel ? {'Interface-Code': 'sample_123'} : null;
+      final result = await http.runWithClient(
+        () => VersionComparator.instance.customCompare(
+          localVersion: '1.2.3',
+          store: store,
+          customHeader: headers,
+          customUpdateLink: (body) => jsonDecode(body)['link'],
+          onConvertVersion: (body) => jsonDecode(body)['version'],
+        ),
+        () => MockClient((request) async {
+          expect(request.url.query, query);
+          if (headers != null) {
+            expect(request.headers['interface-code'], 'sample_123');
+          }
+          return http.Response('{"version":"1.2.3","link":"$link"}', 200);
+        }),
+      );
+      expect(result.isSuccess, isTrue, reason: result.message);
+      expect(result.data?.storeVersion, '1.2.3');
+      expect(result.data?.updateLink, link);
+      expect(result.data?.isAppVersionOld, isFalse);
+    });
+  }
 }

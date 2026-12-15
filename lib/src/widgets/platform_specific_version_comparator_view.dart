@@ -10,6 +10,7 @@ class AppVersionComparatorView<TResult>
     String? androidId,
     String? iosId,
     String? huaweiId,
+    String? customLocalVersion,
     RemoteDataService? dataService,
     super.onOutOfDateVersionError,
     super.versionDialogService,
@@ -32,14 +33,14 @@ class AppVersionComparatorView<TResult>
     super.loadingWidget,
     super.loadingText,
   }) : super(
-          onVersionCompareCallback: () async {
-            return await VersionComparator.instance.versionCompare(
-              iosId: iosId,
-              huaweiId: huaweiId,
-              androidId: androidId,
-              dataService: dataService,
-            );
-          },
+          onVersionCompareCallback: () =>
+              VersionComparator.instance.versionCompare(
+            androidId: androidId,
+            iosId: iosId,
+            huaweiId: huaweiId,
+            customLocalVersion: customLocalVersion,
+            dataService: dataService,
+          ),
         );
 
   AppVersionComparatorView.alertDialog({
@@ -50,6 +51,7 @@ class AppVersionComparatorView<TResult>
     String? androidId,
     String? iosId,
     String? huaweiId,
+    String? customLocalVersion,
     RemoteDataService? dataService,
     super.onOutOfDateVersionError,
     super.onAfterPopDialog,
@@ -57,6 +59,7 @@ class AppVersionComparatorView<TResult>
     super.onCompareSuccess,
     super.onCompareError,
     super.invalidVersionDialogContentBuilder,
+    super.outOfDateVersionDialogContentBuilder,
     super.loadingWidgetSize = kLoadingWidgetSize,
     super.isLoadingTextVisible = true,
     super.isChildExpandedInStack = false,
@@ -67,14 +70,14 @@ class AppVersionComparatorView<TResult>
     super.loadingWidget,
     super.loadingText,
   }) : super.alertDialog(
-          onVersionCompareCallback: () async {
-            return await VersionComparator.instance.versionCompare(
-              iosId: iosId,
-              huaweiId: huaweiId,
-              androidId: androidId,
-              dataService: dataService,
-            );
-          },
+          onVersionCompareCallback: () =>
+              VersionComparator.instance.versionCompare(
+            androidId: androidId,
+            iosId: iosId,
+            huaweiId: huaweiId,
+            customLocalVersion: customLocalVersion,
+            dataService: dataService,
+          ),
         );
 
   AppVersionComparatorView.widget({
@@ -86,6 +89,7 @@ class AppVersionComparatorView<TResult>
     String? androidId,
     String? iosId,
     String? huaweiId,
+    String? customLocalVersion,
     RemoteDataService? dataService,
     super.onOutOfDateVersionError,
     super.onCompareSuccess,
@@ -98,13 +102,13 @@ class AppVersionComparatorView<TResult>
     super.loadingWidget,
     super.loadingText,
   }) : super.widget(
-          onVersionCompareCallback: () async {
-            return await VersionComparator.instance.versionCompare(
-              iosId: iosId,
-              huaweiId: huaweiId,
-              androidId: androidId,
-              dataService: dataService,
-            );
-          },
+          onVersionCompareCallback: () =>
+              VersionComparator.instance.versionCompare(
+            androidId: androidId,
+            iosId: iosId,
+            huaweiId: huaweiId,
+            customLocalVersion: customLocalVersion,
+            dataService: dataService,
+          ),
         );
 }

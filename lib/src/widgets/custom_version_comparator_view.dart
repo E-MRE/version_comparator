@@ -48,6 +48,7 @@ class CustomVersionComparatorView<TResult>
     super.onCompareSuccess,
     super.onCompareError,
     super.invalidVersionDialogContentBuilder,
+    super.outOfDateVersionDialogContentBuilder,
     super.loadingWidgetSize = kLoadingWidgetSize,
     super.isLoadingTextVisible = true,
     super.isChildExpandedInStack = false,
@@ -113,7 +114,7 @@ class _CustomVersionComparatorViewState<TResult>
 
   Widget _buildChild() {
     return widget.isChildExpandedInStack
-        ? Expanded(child: widget.child)
+        ? Positioned.fill(child: widget.child)
         : widget.child;
   }
 

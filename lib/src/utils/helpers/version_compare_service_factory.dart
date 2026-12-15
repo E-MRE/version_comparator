@@ -9,25 +9,36 @@ class VersionCompareServiceFactory {
 
   VersionCompareServiceFactory({required this.platform});
 
+  bool get isSupported => switch (platform) {
+        AppPlatform.android || AppPlatform.ios || AppPlatform.huawei => true,
+        _ => false,
+      };
+
   VersionCompareService getCompareService({
     required RemoteDataService dataService,
     required String bundleId,
+    String? customLocalVersion,
   }) {
     switch (platform) {
       case AppPlatform.android:
         return AndroidVersionCompareManager(
           versionConvertService: AndroidVersionConvertManager(),
+          customLocalVersion: customLocalVersion,
           dataService: dataService,
           bundleId: bundleId,
         );
 
       case AppPlatform.ios:
         return IosVersionCompareManager(
-            dataService: dataService, bundleId: bundleId);
+            customLocalVersion: customLocalVersion,
+            dataService: dataService,
+            bundleId: bundleId);
 
       case AppPlatform.huawei:
         return HuaweiVersionCompareManager(
-            dataService: dataService, appId: bundleId);
+            customLocalVersion: customLocalVersion,
+            dataService: dataService,
+            appId: bundleId);
 
       case AppPlatform.web:
       case AppPlatform.linux:

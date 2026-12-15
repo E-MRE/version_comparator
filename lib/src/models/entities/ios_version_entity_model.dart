@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:json_annotation/json_annotation.dart';
-import 'package:version_comparator/src/utils/extensions/iterable_extension.dart';
 
 import '../../utils/constants/constants.dart';
 import 'entity_model.dart';
@@ -20,31 +19,28 @@ class IosVersionEntityModel extends EntityModel<IosVersionEntityModel> {
   final int? resultCount;
   final List<Map<String, dynamic>>? results;
 
-  String get storeUrl {
-    if (results == null || (results?.isEmpty ?? true)) return kEmpty;
+  String get storeUrl => _value('trackViewUrl');
 
-    final item = results!
-        .firstWhereOrNull((element) => element.containsKey('trackViewUrl'));
-    if (item == null) return kEmpty;
+  String get storeVersion => _value('version');
 
-    final url = item['trackViewUrl'];
-    return url is String ? url : kEmpty;
+  String _value(String key) {
+    final value = results?.firstOrNull?[key];
+    return value is String ? value.trim() : kEmpty;
   }
 
-  String get storeVersion {
-    if (results == null || (results?.isEmpty ?? true)) return kEmpty;
-
-    final item =
-        results!.firstWhereOrNull((element) => element.containsKey('version'));
-    if (item == null) return kEmpty;
-
-    final version = item['version'];
-    return version is String ? version : kEmpty;
-  }
-
-  factory IosVersionEntityModel.fromResponse(String body) {
-    final trimBody = body.replaceAll(kSpace, kEmpty);
-    return _$IosVersionEntityModelFromJson(jsonDecode(trimBody));
+  factory IosVersionEntityModel.fromResponse(String body, {String? bundleId}) {
+    final entity = _$IosVersionEntityModelFromJson(jsonDecode(body));
+    final results = entity.results;
+    final filterByBundle = bundleId != null &&
+        results != null &&
+        results.any((item) => item.containsKey('bundleId'));
+    return IosVersionEntityModel(
+      responseBody: body,
+      resultCount: entity.resultCount,
+      results: filterByBundle
+          ? results.where((item) => item['bundleId'] == bundleId).toList()
+          : results,
+    );
   }
 
   @override

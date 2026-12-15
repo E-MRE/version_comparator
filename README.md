@@ -14,10 +14,12 @@ A Flutter package for compare app version between store and local version.
 
 ## App Version Compare Platforms
 
-| Android | iOS | Huawei  | Custom |
-|---------|-----|---------|--------|
-|    ✔    |  ✔  |    ✔    |    ✔   |
-
+| Platform | Automatic store | Custom endpoint |
+|---|---|---|
+| Android | Google Play | Yes |
+| Huawei Android devices | AppGallery with `huaweiId` | Yes |
+| iOS | App Store | Yes |
+| Web, macOS, Windows, Linux | Unavailable | [Use customCompare](#web-and-desktop) |
 
 <!-- TABLE OF CONTENTS -->
 <details open="open">
@@ -25,6 +27,7 @@ A Flutter package for compare app version between store and local version.
   <ol>
     <li><a href="#usage">Usage</a></li>
     <li><a href="#features">Features</a></li>
+    <li><a href="#web-and-desktop">Web and desktop</a></li>
     <li><a href="#other-features">Other Features</a></li>
     <li><a href="#set-custom-messages">Set Custom Messages</a></li>
     <li><a href="#customization">Customization</a></li>
@@ -34,25 +37,30 @@ A Flutter package for compare app version between store and local version.
 
 ## Usage
 
-Import `package:version_comparator/version_comparator.dart`, and use the widgets or features. That's all your need. You can compare with future operation or widget. Here is some simple comparator examples:
-
-Compare with future operation:
+Use `versionCompare()` for automatic store selection on mobile. Supply
+`androidId` or `iosId` to override the installed bundle ID and
+`customLocalVersion` to override the installed version for one check.
 
 ```dart
 import 'package:version_comparator/version_comparator.dart';
 
-final response = await VersionComparator.instance.versionCompare();
-
-print(response?.data?.toJson() ?? '-');
-
-////////PRINT////////
-//{
-//  "localVersion":"1.0.0",
-//  "storeVersion":"1.0.1",
-//  "updateLink:"https://your_store_link.com,
-//  "isAppVersionOld:"true
-//}
+Future<void> checkVersion() async {
+  final result = await VersionComparator.instance.versionCompare();
+  final version = result.data;
+  if (result.isNotSuccess || version == null) {
+    print(result.message);
+    return;
+  }
+  if (version.isAppVersionOld) {
+    print(version.updateLink);
+  }
+}
 ```
+
+On Huawei devices, pass the AppGallery ID with
+`versionCompare(huaweiId: 'C123456789')`. Replace the example ID with your own.
+`versionCompareWithHuawei(huaweiId: ...)` keeps the same device-based selection
+and makes the ID a required argument. It does not force AppGallery on other devices.
 
 Compare with widget:
 
@@ -94,43 +102,57 @@ import 'package:version_comparator/version_comparator.dart';
 
 ## Features
 
-There are many features for version compare. (VersionComparator widgets, future operations, alertDialog manager, custom version comparator).
+Comparison methods return a `DataResult<VersionResponseModel>`. Use the
+returned result for each request, especially when checking multiple apps
+concurrently. The shared `versionComparator` getter exposes the most recently
+selected service.
 
-### Platform Specific Compare:
+### Web and desktop
+
+On web, macOS, Windows and Linux, automatic checks return an unsupported
+platform error. Use `customCompare` with your own local version and a release
+endpoint. This example expects a JSON response such as `{"version":"1.1.0"}`.
+Replace the two example URLs with your release feed and download page.
 
 ```dart
+import 'dart:convert';
+
 import 'package:version_comparator/version_comparator.dart';
 
-  Future<void> compareVersion() async {
-    //set loading state
-    _setLoading(true); 
-    
-    // get store and local version result
-    final response = await VersionComparator.instance.versionCompare();
-
-    //set loading state
-    _setLoading(false);
-    
-    //display response
-    print(result?.data?.toJson() ?? '-');
-  }
+Future<DataResult<VersionResponseModel>> checkRelease() {
+  return VersionComparator.instance.customCompare(
+    localVersion: '1.0.25',
+    store: CustomStoreModel(
+      storeUrl: 'https://example.org/releases',
+      appId: 'demo',
+      versionQuery: 'app=demo',
+    ),
+    onConvertVersion: (body) {
+      try {
+        final json = jsonDecode(body);
+        if (json is Map && json['version'] is String) {
+          return json['version'] as String;
+        }
+      } on FormatException {
+        return null;
+      }
+      return null;
+    },
+    customUpdateLink: (_) => 'https://example.org/download',
+  );
+}
 ```
 
-### Custom Compare:
+The request goes to `https://example.org/releases?app=demo`. Set
+`versionQuery` to an empty string for a URL without query parameters.
+On web, use a same-origin endpoint or configure CORS on the release server.
+For cross-origin requests, allow your app's origin, GET and the Content-Type
+header, and handle OPTIONS preflight requests.
 
-```dart
-    await VersionComparator.instance.customCompare(
-      localVersion: 'YOUR_APP_VERSION', //example: 1.0.0
-      store: MyStoreModel(appId: 'YOUR_APP_BUNDLE_ID'), //example: com.example.app
-      customUpdateLink: (body) => 'YOU CAN ADD CUSTOM UPDATE LINK', //example: https://pub.dev/
-      
-      //Convert store version and return it from response.body
-      onConvertVersion: (responseBody) {
-        final result = MyVersionConvertManager().convert(MyVersionResponseModel.fromResponse(responseBody));
-        return result.data;
-      },
-    );
-```
+For a widget, pass `checkRelease` to
+`CustomVersionComparatorView.alertDialog(onVersionCompareCallback: checkRelease, child: ...)`.
+Use `.widget` with page builders for inline errors and updates. To customize
+dialogs for just one view, pass `versionDialogService` to that view.
 
 ### Show Version Alert Dialog:
 
@@ -240,7 +262,7 @@ If you want to compare app version from another store, it's possible with custom
 
 ### Create StoreModel
 
-Custom compare method needs a store model. Don't forget your model must be extend from ```BaseStoreModel```.
+Use `CustomStoreModel` as shown above, or extend `BaseStoreModel` to define your own store.
 
 ```dart
 class MyStoreModel extends BaseStoreModel{
@@ -322,7 +344,7 @@ import 'package:version_comparator/version_comparator.dart';
       body: AppVersionComparatorView.widget(
         //If your app id is different to current app than fill this parameter.
         //For example AppGallery (Huawei store) has different app id from app bundle id.
-        customAppId: 'CUSTOM_APP_OR_BUNDLE_ID',
+        huaweiId: 'HUAWEI_APP_STORE_ID',
         //If any error happens (like socket exception) this builder calls. If this builder is null than it returns child widget.
         errorPageBuilder: (_, error) => Center(child: Text(error)),
         //When fetching data from store this text will be override. If you don't want to any text just pass empty or null.
@@ -373,10 +395,10 @@ import 'package:version_comparator/version_comparator.dart';
     return Scaffold(
       appBar: AppBar(title: Text(widget.title)),
       //All changes will be display on the screen instead of child.
-      body: AppVersionComparatorView.widget(
+      body: AppVersionComparatorView.alertDialog(
         //If your app id is different to current app than fill this parameter.
         //For example AppGallery (Huawei store) has different app id from app bundle id.
-        huaweiAppId: 'HUAWEI_APP_STORE_ID',
+        huaweiId: 'HUAWEI_APP_STORE_ID',
         //If any error happens (like socket exception) this builder calls.
         invalidVersionDialogContentBuilder: (context, message) => Center(child: Text(message)),
         //When fetching data from store this text will be override. If you don't want to any text just pass empty or null.
@@ -422,10 +444,7 @@ import 'package:version_comparator/version_comparator.dart';
       body: CustomVersionComparatorView.widget(
         //It calls Future method for custom version comparing.
         //You can set your custom Future method but it should be return DataResult<VersionResponseModel>.
-        onVersionCompareCallback: () async => await VersionComparator.instance.versionCompare(),
-        //If your app id is different to current app than fill this parameter.
-        //For example AppGallery (Huawei store) has different app id from app bundle id.
-        huaweiAppId: 'HUAWEI_APP_STORE_ID',
+        onVersionCompareCallback: checkRelease,
         //If any error happens (like socket exception) this builder calls. If this builder is null than it returns child widget.
         errorPageBuilder: (_, error) => Center(child: Text(error)),
         //When fetching data from store this text will be override. If you don't want to any text just pass empty or null.
@@ -476,13 +495,10 @@ import 'package:version_comparator/version_comparator.dart';
     return Scaffold(
       appBar: AppBar(title: Text(widget.title)),
       //All changes will be display on the screen instead of child.
-      body: CustomVersionComparatorView.widget(
+      body: CustomVersionComparatorView.alertDialog(
         //It calls Future method for custom version comparing.
         //You can set your custom Future method but it should be return DataResult<VersionResponseModel>.
-        onVersionCompareCallback: () async => await VersionComparator.instance.versionCompare(),
-        //If your app id is different to current app than fill this parameter.
-        //For example AppGallery (Huawei store) has different app id from app bundle id.
-        huaweiAppId: 'HUAWEI_APP_STORE_ID',
+        onVersionCompareCallback: checkRelease,
         //If any error happens (like socket exception) this builder calls.
         invalidVersionDialogContentBuilder: (context, message) => Center(child: Text(message)),
         //When fetching data from store this text will be override. If you don't want to any text just pass empty or null.

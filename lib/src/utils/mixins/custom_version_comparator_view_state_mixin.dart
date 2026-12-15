@@ -1,6 +1,7 @@
 part of '../../widgets/custom_version_comparator_view.dart';
 
-mixin _CustomVersionComparatorViewStateMixin<TResult> on State<CustomVersionComparatorView<TResult>>
+mixin _CustomVersionComparatorViewStateMixin<TResult>
+    on State<CustomVersionComparatorView<TResult>>
     implements VersionResultValidatorMixin {
   late VersionComparatorState _state;
 
@@ -8,74 +9,80 @@ mixin _CustomVersionComparatorViewStateMixin<TResult> on State<CustomVersionComp
   void initState() {
     super.initState();
     _state = const VersionComparatorInitialState();
-    Future.microtask(() async => await _startVersionComparator());
+    Future.microtask(_startVersionComparator);
   }
 
   Future<void> _startVersionComparator() async {
-    final result = await _getVersionByValidation();
+    if (!mounted) return;
+    _setState(const VersionComparatorLoadingState());
+    final result = await widget.onVersionCompareCallback();
+    if (!mounted) return;
 
-    if (result.isNotSuccess || result.data == null) {
-      _setState(VersionComparatorErrorState(message: result.message, isOldVersionError: false));
-      if (widget.errorPageBuilder == null) {
-        await _showInvalidVersionAlert(result);
-      }
-      widget.onCompareError?.call(result.message);
-    } else if (result.data?.isAppVersionOld ?? false) {
-      if (!mounted) return;
+    final validation = isVersionResultValid(result);
+    final data = result.data;
+    if (validation.isNotSuccess || data == null) {
       _setState(VersionComparatorErrorState(
-        message: _getOutOfDateMessage(result.data!),
-        data: result.data,
+        message: validation.message,
+        isOldVersionError: false,
+      ));
+      if (widget.errorPageBuilder == null) {
+        await _showInvalidVersionAlert(validation.message);
+      }
+      if (mounted) widget.onCompareError?.call(validation.message);
+    } else if (data.isAppVersionOld) {
+      final message = _getOutOfDateMessage(data);
+      _setState(VersionComparatorErrorState(
+        message: message,
+        data: data,
         isOldVersionError: true,
       ));
-      widget.onOutOfDateVersionError?.call(_getOutOfDateMessage(result.data!), result.data!);
-      await _showOldVersionAlert(result);
+      widget.onOutOfDateVersionError?.call(message, data);
+      if (widget.outOfDateVersionPageBuilder == null) {
+        await _showOldVersionAlert(message, data);
+      }
     } else {
-      widget.onCompareSuccess?.call(result.data!);
-      _setState(VersionComparatorSuccessState(result.data!));
+      widget.onCompareSuccess?.call(data);
+      _setState(VersionComparatorSuccessState(data));
     }
   }
 
-  Future<DataResult<VersionResponseModel>> _getVersionByValidation() async {
-    _setState(const VersionComparatorLoadingState());
-    final result = await widget.onVersionCompareCallback.call();
-    final versionValidationResult = isVersionResultValid(result);
-
-    return DataResult<VersionResponseModel>(
-      isSuccess: versionValidationResult.isSuccess,
-      message: versionValidationResult.message,
-      data: result.data,
-    );
-  }
-
-  Future<void> _showInvalidVersionAlert(DataResult<VersionResponseModel> result) async {
+  Future<void> _showInvalidVersionAlert(String message) async {
     if (!mounted) return;
-    final alertResult = await widget.dialogService?.showCustomVersionDialog<TResult>(
+    final service = widget.dialogService;
+    if (service == null) return;
+    final alertResult = await service.showCustomVersionDialog<TResult>(
       context: context,
-      isDismissible: false,
-      dialog: widget.invalidVersionDialogContentBuilder?.call(context, result.message) ??
+      isDismissible: widget.isDismissibleWhenGetDataError,
+      dialog: widget.invalidVersionDialogContentBuilder
+              ?.call(context, message) ??
           VersionResultErrorDialogContent(
-            content: result.message,
+            content: message,
             onPressed: () {
-              widget.onCompareError?.call(result.message);
+              if (!mounted) return;
               Navigator.of(context).pop<TResult>(widget.popVersionDialogResult);
             },
           ),
     );
 
-    widget.onAfterPopDialog?.call(alertResult);
+    if (mounted) widget.onAfterPopDialog?.call(alertResult);
   }
 
-  Future<void> _showOldVersionAlert(DataResult<VersionResponseModel> result) async {
+  Future<void> _showOldVersionAlert(
+      String message, VersionResponseModel data) async {
     if (!mounted) return;
-    final alertResult = await widget.dialogService?.showVersionDialog<TResult>(
+    final service = widget.dialogService;
+    if (service == null) return;
+    final alertResult = await service.showVersionDialog<TResult>(
       context: context,
-      versionModel: result.data!,
+      versionModel: data,
+      content: widget.outOfDateVersionDialogContentBuilder
+          ?.call(context, message, data),
       isUpdateRequired: widget.isUpdateRequired,
       isCancelActionVisible: widget.isCancelActionVisible,
       popResult: widget.popVersionDialogResult,
     );
 
-    widget.onAfterPopDialog?.call(alertResult);
+    if (mounted) widget.onAfterPopDialog?.call(alertResult);
   }
 
   void _setState(VersionComparatorState state) {
@@ -86,7 +93,10 @@ mixin _CustomVersionComparatorViewStateMixin<TResult> on State<CustomVersionComp
     widget.onStateChanged?.call(state);
   }
 
-  String _getOutOfDateMessage(VersionResponseModel versionModel) => widget.isUpdateRequired
-      ? kInfoMessage.requiredVersionDialogContent(versionModel.localVersion, versionModel.storeVersion)
-      : kInfoMessage.versionDialogContent(versionModel.localVersion, versionModel.storeVersion);
+  String _getOutOfDateMessage(VersionResponseModel versionModel) =>
+      widget.isUpdateRequired
+          ? kInfoMessage.requiredVersionDialogContent(
+              versionModel.localVersion, versionModel.storeVersion)
+          : kInfoMessage.versionDialogContent(
+              versionModel.localVersion, versionModel.storeVersion);
 }
