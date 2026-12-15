@@ -1,76 +1,62 @@
 import '../constants/constants.dart';
-import '../helpers/regexp_helper.dart';
 
 mixin VersionCompareMixin {
-  bool isCurrentVersionOld({required String currentVersion, required String storeVersion, int defaultValue = kZero}) {
-    if (currentVersion.isEmpty || storeVersion.isEmpty) return true;
+  static final _versionPattern = RegExp(
+    r'^(\d+(?:\.\d+)*)'
+    r'(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?'
+    r'(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$',
+  );
+  static final _numericIdentifier = RegExp(r'^\d+$');
 
-    final convertedCurrentVersion = _convertVersion(currentVersion, defaultValue);
-    final convertedStoreVersion = _convertVersion(storeVersion, defaultValue);
+  /// Returns true only when both versions are recognized and the store is newer.
+  ///
+  /// Missing numeric components use [defaultValue]. Pre-release identifiers
+  /// follow SemVer precedence. Build metadata does not affect the comparison.
+  bool isCurrentVersionOld({
+    required String currentVersion,
+    required String storeVersion,
+    int defaultValue = kZero,
+  }) {
+    final current = _versionPattern.firstMatch(currentVersion.trim());
+    final store = _versionPattern.firstMatch(storeVersion.trim());
+    if (current == null || store == null) return false;
 
-    if (convertedCurrentVersion is int && convertedStoreVersion is int) {
-      return _isIntVersionOld(convertedCurrentVersion, convertedStoreVersion);
-    } else if (convertedCurrentVersion is List<String> && convertedStoreVersion is List<String>) {
-      return _isListVersionOld(convertedCurrentVersion, convertedStoreVersion);
-    } else {
-      return true;
-    }
-  }
+    final currentParts = current[1]!.split(kVersionSplitter);
+    final storeParts = store[1]!.split(kVersionSplitter);
+    final fallback = BigInt.from(defaultValue);
 
-  bool _isIntVersionOld(int currentVersion, int storeVersion) {
-    return storeVersion > currentVersion;
-  }
-
-  bool _isListVersionOld(List<String> currentVersion, List<String> storeVersion) {
-    if (currentVersion.length != storeVersion.length) return true;
-
-    for (var index = 0; index < currentVersion.length; index++) {
-      final currentVersionNumber = int.tryParse(currentVersion[index]);
-      final storeVersionNumber = int.tryParse(storeVersion[index]);
-
-      if (currentVersionNumber != null && storeVersionNumber != null) {
-        if (_isIntVersionOld(currentVersionNumber, storeVersionNumber)) {
-          return true;
-        }
-      } else {
-        if (currentVersion[index].toLowerCase() != storeVersion[index].toLowerCase()) return true;
-      }
+    for (var i = 0; i < currentParts.length || i < storeParts.length; i++) {
+      final local =
+          i < currentParts.length ? BigInt.parse(currentParts[i]) : fallback;
+      final remote =
+          i < storeParts.length ? BigInt.parse(storeParts[i]) : fallback;
+      if (local != remote) return local < remote;
     }
 
-    return false;
+    return _isPreReleaseOld(current[2], store[2]);
   }
 
-  Object _convertVersion(String version, int defaultValue) {
-    final isVersionNumeric = RegExpHelper.isVersionOnlyNumeric(version);
+  bool _isPreReleaseOld(String? current, String? store) {
+    if (current == null) return false;
+    if (store == null) return true;
 
-    return isVersionNumeric
-        ? _convertToInt(version, defaultValue: defaultValue)
-        : _convertToList(version, defaultValue: defaultValue.toString());
-  }
+    final currentParts = current.split(kVersionSplitter);
+    final storeParts = store.split(kVersionSplitter);
+    for (var i = 0; i < currentParts.length && i < storeParts.length; i++) {
+      final local = currentParts[i];
+      final remote = storeParts[i];
+      if (local == remote) continue;
 
-  int _convertToInt(String version, {int defaultValue = kZero}) {
-    final versionList = _convertToList(version, defaultValue: defaultValue.toString());
-    int convertedVersion = kZero;
+      final localNumeric = _numericIdentifier.hasMatch(local);
+      final remoteNumeric = _numericIdentifier.hasMatch(remote);
+      if (localNumeric != remoteNumeric) return localNumeric;
 
-    int multiplier = 1;
-    int digitValue = 10;
-
-    for (var element in versionList) {
-      final value = int.tryParse(element);
-      if (value == null) continue;
-
-      convertedVersion += (value * multiplier);
-      multiplier *= digitValue;
+      final order = localNumeric
+          ? BigInt.parse(local).compareTo(BigInt.parse(remote))
+          : local.compareTo(remote);
+      if (order != 0) return order < 0;
     }
 
-    return convertedVersion;
-  }
-
-  List<String> _convertToList(String version, {String defaultValue = kEmpty}) {
-    // in this dart version, trim() is not working. Alternative solution is replacing
-    final trimVersion = version.replaceAll(kSpace, kEmpty);
-
-    final list = trimVersion.split(kVersionSplitter);
-    return list.isEmpty ? [defaultValue] : list.reversed.toList();
+    return currentParts.length < storeParts.length;
   }
 }

@@ -10,7 +10,8 @@ class VersionResponseModel with VersionCompareMixin {
   /// A link to the app store page where the app can be updated.
   final String updateLink;
 
-  ///result of compared versions between [localVersion] and [storeVersion]
+  /// Whether [storeVersion] is newer than [localVersion].
+  /// Returns false for unrecognized versions and ignores build metadata.
   bool get isAppVersionOld => isCurrentVersionOld(
       currentVersion: localVersion, storeVersion: storeVersion);
 
