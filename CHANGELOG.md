@@ -1,13 +1,14 @@
-## Unreleased
+## 2.0.0 (2026-12-16)
 
-* Select a Google Play or App Store country and configure minimum supported versions.
-* Cache successful store checks, postpone optional prompts or skip a release with VersionPolicy.
-* Persist choices with shared_preferences or supply a custom VersionStorage.
-* Compare numeric components and prereleases in order. Build metadata is ignored and invalid inputs no longer trigger an update.
-* Fix store parsing, HTTP client cleanup, local version overrides, concurrent lookups and dialog dismissal.
-* Export CustomStoreModel and document custom lookups for web and desktop.
-* Require Flutter 3.22 and Dart 3.4.1 or newer. The example uses Flutter 3.41 and Dart 3.11.
-* Refresh the example, logo and API documentation.
+* **Breaking:** Require Flutter 3.22 and Dart 3.4.1 or newer (the example uses Flutter 3.41 and Dart 3.11).
+* **Breaking:** Compare numeric components and prereleases in order. Build metadata is ignored and unrecognized or empty inputs return `false` instead of triggering an update.
+* **Breaking:** Mark exported leaf models, store models, state classes, widgets, `VersionComparator`, `RegExpHelper`, `VersionPolicy`, and `PreferencesVersionStorage` as `final class`.
+* Add Wasm-compatible conditional exports for platform detection and package metadata lookups.
+* Select a Google Play or App Store country (`countryCode`) and rotate App Store lookup requests hourly without invalidating the local cache key.
+* Add `VersionPolicy` with `minimumSupportedVersion`, `cacheDuration`, `remindLaterDuration`, `allowSkipVersion`, `SharedPreferencesAsync` persistence, `MemoryVersionStorage`, and custom `VersionStorage`.
+* Fix store parsing, HTTP client cleanup, local version overrides, concurrent lookups, and required dialog dismissal (`PopScope`).
+* Export `CustomStoreModel`, add `const` constructors across eligible models and stateless services, and document custom lookups for web and desktop.
+* Refresh the example app, brand logo, README, and `doc/` reference guides.
 
 ## 1.0.23 (2025-02-04)
 

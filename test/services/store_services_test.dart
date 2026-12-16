@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:package_info_plus_platform_interface/package_info_data.dart';
+import 'package:package_info_plus_platform_interface/package_info_platform_interface.dart';
 import 'package:version_comparator/src/models/entities/huawei/huawei_version_entity_model.dart';
 import 'package:version_comparator/src/models/entities/ios_version_entity_model.dart';
 import 'package:version_comparator/src/services/concretes/android/android_version_compare_manager.dart';
@@ -45,14 +47,46 @@ Future<DataResult<VersionResponseModel>> _lookup(
       () => MockClient((_) async => http.Response(body, 200)));
 }
 
+class _FakePackageInfoPlatform extends PackageInfoPlatform {
+  _FakePackageInfoPlatform(this.data);
+  final PackageInfoData data;
+
+  @override
+  Future<PackageInfoData> getAll({String? baseUrl}) async => data;
+}
+
+void _mockPackageInfo({
+  required String appName,
+  required String packageName,
+  required String version,
+  required String buildNumber,
+}) {
+  PackageInfo.setMockInitialValues(
+    appName: appName,
+    packageName: packageName,
+    version: version,
+    buildNumber: buildNumber,
+    buildSignature: '',
+  );
+  PackageInfoPlatform.instance = _FakePackageInfoPlatform(
+    PackageInfoData(
+      appName: appName,
+      packageName: packageName,
+      version: version,
+      buildNumber: buildNumber,
+      buildSignature: '',
+    ),
+  );
+}
+
 void main() {
   setUp(() {
-    PackageInfo.setMockInitialValues(
-        appName: 'Example',
-        packageName: _bundle,
-        version: '1.0.0',
-        buildNumber: '1',
-        buildSignature: '');
+    _mockPackageInfo(
+      appName: 'Example',
+      packageName: _bundle,
+      version: '1.0.0',
+      buildNumber: '1',
+    );
   });
 
   test('Custom local version applies only to the requested comparison',
@@ -77,12 +111,12 @@ void main() {
   ]) {
     test('$platform can use an override without installed version metadata',
         () async {
-      PackageInfo.setMockInitialValues(
-          appName: 'Example',
-          packageName: _bundle,
-          version: '',
-          buildNumber: '1',
-          buildSignature: '');
+      _mockPackageInfo(
+        appName: 'Example',
+        packageName: _bundle,
+        version: '',
+        buildNumber: '1',
+      );
       final result = await _lookup(
           () => VersionCompareServiceFactory(platform: platform)
               .getCompareService(
