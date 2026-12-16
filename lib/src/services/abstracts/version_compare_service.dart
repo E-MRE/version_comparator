@@ -79,11 +79,12 @@ abstract class VersionCompareByQueryService extends VersionCompareService {
     required String localVersion,
     required DataResult<String> Function(String body) convert,
     String? Function(String body)? updateLink,
+    String? requestQuery,
     Map<String, String>? customHeader,
   }) async {
     final parameter = GetDataServiceParameterModel(
       url: store.storeUrl,
-      query: store.versionQuery,
+      query: requestQuery ?? store.versionQuery,
       header: customHeader,
     );
     final response = await dataService.getData(parameter);

@@ -11,6 +11,7 @@ abstract class StoreVersionCompareService extends VersionCompareByQueryService {
     required T Function(String body) fromResponse,
     required VersionConvertService converter,
     String Function(T entity)? updateLink,
+    String? requestQuery,
     Map<String, String>? customHeader,
   }) async {
     final local = await _localVersion();
@@ -21,6 +22,7 @@ abstract class StoreVersionCompareService extends VersionCompareByQueryService {
     late T entity;
     return _query(
       localVersion: local.data ?? kEmpty,
+      requestQuery: requestQuery,
       customHeader: customHeader,
       convert: (body) {
         try {

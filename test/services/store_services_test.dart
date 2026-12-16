@@ -128,6 +128,33 @@ void main() {
     });
   }
 
+  test('Apple refreshes the hourly lookup URL without changing the cache key',
+      () async {
+    final IosVersionCompareManager manager =
+        IosVersionCompareManager.httpService(
+            bundleId: _bundle, countryCode: 'TR');
+    late Uri lookup;
+    final DateTime before = DateTime.now().toUtc();
+    final DataResult<VersionResponseModel> result = await http.runWithClient(
+      () => manager.getVersion(),
+      () => MockClient((request) async {
+        lookup = request.url;
+        return http.Response(_apple, 200);
+      }),
+    );
+    final DateTime after = DateTime.now().toUtc();
+    String hour(DateTime time) => time
+        .toIso8601String()
+        .substring(0, 13)
+        .replaceAll('-', '')
+        .replaceAll('T', '');
+    expect(lookup.queryParameters['bundleId'], _bundle);
+    expect(lookup.queryParameters['country'], 'tr');
+    expect(lookup.queryParameters['_cb'], isIn([hour(before), hour(after)]));
+    expect(manager.store.versionQuery, 'bundleId=$_bundle&country=tr');
+    expect(result.data?.updateLink, _link);
+  });
+
   test('Apple reads the version and link for the requested bundle', () async {
     final result = await _lookup(
         () => IosVersionCompareManager.httpService(bundleId: _bundle),

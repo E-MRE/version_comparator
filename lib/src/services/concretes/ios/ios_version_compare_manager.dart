@@ -35,10 +35,21 @@ class IosVersionCompareManager extends StoreVersionCompareService {
 
   final VersionConvertService versionConvertService;
 
+  // Rotate Apple's lookup URL hourly without changing the local cache key.
+  String get _lookupQuery {
+    final DateTime now = DateTime.now().toUtc();
+    final String hour = '${now.year}'
+        '${now.month.toString().padLeft(2, '0')}'
+        '${now.day.toString().padLeft(2, '0')}'
+        '${now.hour.toString().padLeft(2, '0')}';
+    return '${store.versionQuery}&_cb=$hour';
+  }
+
   @override
   Future<DataResult<VersionResponseModel>> getVersion(
       {Map<String, String>? customHeader}) async {
     return getConvertedVersion<IosVersionEntityModel>(
+      requestQuery: _lookupQuery,
       fromResponse: (body) =>
           IosVersionEntityModel.fromResponse(body, bundleId: store.appId),
       converter: versionConvertService,
