@@ -6,8 +6,8 @@
       <stop offset="1" stop-color="#0b1529"/>
     </linearGradient>
     <linearGradient id="rise" x1=".25" y1="1" x2=".75" y2="0">
-      <stop stop-color="#12b9bc"/>
-      <stop offset="1" stop-color="#72f8d2"/>
+      <stop stop-color="#FF921F"/>
+      <stop offset="1" stop-color="#FFD166"/>
     </linearGradient>
   </defs>
   <rect x="1" y="1" width="126" height="126" rx="32" fill="url(#ink)" stroke="#34495e" stroke-width="2"/>
