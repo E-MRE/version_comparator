@@ -1,13 +1,7 @@
 import '../constants/constants.dart';
+import '../helpers/regexp_helper.dart';
 
 mixin VersionCompareMixin {
-  static final _versionPattern = RegExp(
-    r'^(\d+(?:\.\d+)*)'
-    r'(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?'
-    r'(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$',
-  );
-  static final _numericIdentifier = RegExp(r'^\d+$');
-
   /// Returns true only when both versions are recognized and the store is newer.
   ///
   /// Missing numeric components use [defaultValue]. Pre-release identifiers
@@ -17,8 +11,10 @@ mixin VersionCompareMixin {
     required String storeVersion,
     int defaultValue = kZero,
   }) {
-    final current = _versionPattern.firstMatch(currentVersion.trim());
-    final store = _versionPattern.firstMatch(storeVersion.trim());
+    final current =
+        RegExpHelper.versionPatternRegExp.firstMatch(currentVersion.trim());
+    final store =
+        RegExpHelper.versionPatternRegExp.firstMatch(storeVersion.trim());
     if (current == null || store == null) return false;
 
     final currentParts = current[1]!.split(kVersionSplitter);
@@ -47,8 +43,9 @@ mixin VersionCompareMixin {
       final remote = storeParts[i];
       if (local == remote) continue;
 
-      final localNumeric = _numericIdentifier.hasMatch(local);
-      final remoteNumeric = _numericIdentifier.hasMatch(remote);
+      final localNumeric = RegExpHelper.numericIdentifierRegExp.hasMatch(local);
+      final remoteNumeric =
+          RegExpHelper.numericIdentifierRegExp.hasMatch(remote);
       if (localNumeric != remoteNumeric) return localNumeric;
 
       final order = localNumeric

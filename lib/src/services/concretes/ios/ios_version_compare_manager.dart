@@ -9,7 +9,7 @@ import '../../abstracts/version_convert_service.dart';
 import '../http_remote_data_manager.dart';
 import 'ios_version_convert_manager.dart';
 
-class IosVersionCompareManager extends VersionCompareByQueryService {
+class IosVersionCompareManager extends StoreVersionCompareService {
   IosVersionCompareManager(
       {super.customLocalVersion,
       required this.dataService,

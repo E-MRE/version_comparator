@@ -1,6 +1,7 @@
 export 'abstracts/base_version_comparator.dart';
 export 'abstracts/remote_data_service.dart';
-export 'abstracts/version_compare_service.dart' hide StoreVersionQuery;
+export 'abstracts/version_compare_service.dart'
+    show VersionCompareService, VersionCompareByQueryService;
 export 'abstracts/version_convert_service.dart';
 export 'abstracts/version_dialog_service.dart';
 export 'abstracts/version_comparator_view.dart';

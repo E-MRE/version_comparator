@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show protected;
+
 import '../../models/entities/entity_model.dart';
 import '../../models/entities/store/base_store_model.dart';
 import '../../models/parameters/get_data_service_parameter_model.dart';
@@ -8,6 +10,8 @@ import '../../utils/mixins/package_info_mixin.dart';
 import '../../utils/results/data_result.dart';
 import 'remote_data_service.dart';
 import 'version_convert_service.dart';
+
+part 'store_version_compare_service.dart';
 
 abstract class VersionCompareService with PackageInfoMixin, LaunchUrlMixin {
   BaseStoreModel get store;
@@ -102,40 +106,6 @@ abstract class VersionCompareByQueryService extends VersionCompareService {
         storeVersion: version,
         updateLink: link,
       ),
-    );
-  }
-}
-
-/// Keeps the decoded entity local to one lookup, including concurrent requests.
-extension StoreVersionQuery on VersionCompareByQueryService {
-  Future<DataResult<VersionResponseModel>>
-      getConvertedVersion<T extends EntityModel<T>>({
-    required T Function(String body) fromResponse,
-    required VersionConvertService converter,
-    String Function(T entity)? updateLink,
-    Map<String, String>? customHeader,
-  }) async {
-    final local = await _localVersion();
-    if (local.isNotSuccess) {
-      return DataResult.error(message: local.message);
-    }
-
-    late T entity;
-    return _query(
-      localVersion: local.data ?? kEmpty,
-      customHeader: customHeader,
-      convert: (body) {
-        try {
-          entity = fromResponse(body);
-        } on FormatException {
-          return DataResult.error(message: kErrorMessage.versionNotMatch);
-        } on TypeError {
-          // Generated JSON decoders cast nested values to the expected types.
-          return DataResult.error(message: kErrorMessage.versionNotMatch);
-        }
-        return converter.convert(entity);
-      },
-      updateLink: updateLink == null ? null : (_) => updateLink(entity),
     );
   }
 }

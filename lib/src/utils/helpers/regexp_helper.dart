@@ -3,6 +3,14 @@ class RegExpHelper {
   static const _playVersion = r'\[\[\["(\d+(?:\.\d+)*[a-zA-Z]*'
       '(?:-$_identifier)?(?:\\+$_identifier)?'
       r')"\]\],';
+
+  static final versionPatternRegExp = RegExp(
+    r'^(\d+(?:\.\d+)*)'
+    r'(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?'
+    r'(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$',
+  );
+  static final numericIdentifierRegExp = RegExp(r'^\d+$');
+
   static final _keyedVersion = RegExp(r'"141"\s*:\s*' + _playVersion);
   static final androidVersionRegExp =
       RegExp(r'(?:,|"141"\s*:)\s*' + _playVersion);
@@ -14,9 +22,9 @@ class RegExpHelper {
     return match?[1];
   }
 
-  static RegExp get androidVersionWithAlphabetRegExp =>
+  static final androidVersionWithAlphabetRegExp =
       RegExp(r'<div class="reAt0">[0-9.a-zA-Z]+<\/div>');
-  static RegExp get onlyNumericVersionRegExp => RegExp(r'[0-9.]');
+  static final onlyNumericVersionRegExp = RegExp(r'[0-9.]');
 
   static bool isVersionOnlyNumeric(String version) {
     return onlyNumericVersionRegExp.allMatches(version).length ==

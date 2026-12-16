@@ -9,7 +9,7 @@ import '../../abstracts/version_convert_service.dart';
 import '../http_remote_data_manager.dart';
 import 'android_version_convert_manager.dart';
 
-class AndroidVersionCompareManager extends VersionCompareByQueryService {
+class AndroidVersionCompareManager extends StoreVersionCompareService {
   AndroidVersionCompareManager({
     super.customLocalVersion,
     required this.dataService,

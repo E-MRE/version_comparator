@@ -6,7 +6,7 @@ import '../../utils/mixins/http_header_key_value_mixin.dart';
 import '../../utils/results/data_result.dart';
 import 'version_compare_service.dart';
 
-abstract class HuaweiVersionCompareService extends VersionCompareByQueryService
+abstract class HuaweiVersionCompareService extends StoreVersionCompareService
     with HttpHeaderKeyValueMixin {
   HuaweiVersionCompareService({super.customLocalVersion});
 
