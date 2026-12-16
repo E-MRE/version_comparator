@@ -21,6 +21,6 @@ class IosStoreModel extends BaseStoreModel {
   IosStoreModel(String bundleId, {String? countryCode})
       : appId = bundleId,
         versionQuery =
-            'bundleId=$bundleId${countryParameter(countryCode, key: 'country')}',
+            'bundleId=$bundleId${StoreCountry(countryCode).appleQuery}',
         storeUrl = EndpointConstants.iosStoreUrl;
 }

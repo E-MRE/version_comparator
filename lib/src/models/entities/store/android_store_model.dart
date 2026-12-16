@@ -20,7 +20,6 @@ class AndroidStoreModel extends BaseStoreModel {
   /// Builds the default Google Play query. A two-letter country code selects the storefront.
   AndroidStoreModel(String bundleId, {String? countryCode})
       : appId = bundleId,
-        versionQuery =
-            'id=$bundleId${countryParameter(countryCode, key: 'gl')}',
+        versionQuery = 'id=$bundleId${StoreCountry(countryCode).playQuery}',
         storeUrl = EndpointConstants.androidStoreUrl;
 }

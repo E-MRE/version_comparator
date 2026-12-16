@@ -1,12 +1,22 @@
+import '../constants/constants.dart';
 import 'regexp_helper.dart';
 
-/// Builds a validated country parameter for the selected storefront.
-String countryParameter(String? countryCode, {required String key}) {
-  if (countryCode == null) return '';
-  final code = countryCode.trim();
-  if (!RegExpHelper.countryCode.hasMatch(code)) {
-    throw ArgumentError.value(
-        countryCode, 'countryCode', 'Expected two letters');
+/// Validates one optional storefront code and formats it for each store.
+class StoreCountry {
+  /// Uses the default storefront when [countryCode] is null.
+  StoreCountry(String? countryCode) : _code = countryCode?.trim() {
+    if (_code != null && !RegExpHelper.countryCode.hasMatch(_code)) {
+      throw ArgumentError.value(
+          countryCode, 'countryCode', kPolicyErrorMessage.invalidStoreCountry);
+    }
   }
-  return '&$key=${key == 'gl' ? code.toUpperCase() : code.toLowerCase()}';
+
+  final String? _code;
+
+  /// Google Play accepts an uppercase region.
+  String get playQuery => _code == null ? kEmpty : '&gl=${_code.toUpperCase()}';
+
+  /// Apple lookup uses a lowercase country code.
+  String get appleQuery =>
+      _code == null ? kEmpty : '&country=${_code.toLowerCase()}';
 }

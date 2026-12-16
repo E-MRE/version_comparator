@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/version_response_model.dart';
 import '../../utils/constants/constants.dart';
-import '../../widgets/update_actions.dart';
+import '../../utils/extensions/update_actions_extension.dart';
 import '../abstracts/version_dialog_service.dart';
 
 /// Material update dialogs with configurable content and dismissal.
@@ -57,12 +57,11 @@ class VersionDialogManager extends VersionDialogService {
       context: context,
       barrierDismissible: !isUpdateRequired,
       builder: (_) {
-        final dialog = AlertDialog(
+        final AlertDialog dialog = AlertDialog(
           title: title ?? _buildTitle(isUpdateRequired),
           content: content ?? _buildContent(isUpdateRequired, versionModel),
           actions: actions ??
               updateActions<T>(
-                service: this,
                 data: versionModel,
                 isUpdateRequired: isUpdateRequired,
                 isCancelActionVisible: isCancelActionVisible,

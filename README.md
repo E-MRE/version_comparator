@@ -161,7 +161,9 @@ Validate untrusted JSON in your parsers and return null for a missing version. E
 - Use `.widget` with `errorPageBuilder` and `outOfDateVersionPageBuilder` for full pages. A supplied page takes precedence over a dialog.
 - Observe `onStateChanged` for `VersionComparatorSuppressedState` when a saved choice hides an optional update.
 - Supply `versionDialogService` for custom presentation, or call `VersionComparator.instance.showSimpleVersionDialog(context, data)` to show an immediate prompt without consulting saved choices.
-- Override [ComparatorInfoMessage](example/lib/models/custom_info_message.dart) and [ComparatorErrorMessage](example/lib/models/custom_error_message.dart) through `setInfoMessages` and `setErrorMessages`. These settings are shared. Set `skipLabel` and `remindLaterLabel` on the policy.
+- Override [ComparatorInfoMessage](example/lib/models/custom_info_message.dart) and [ComparatorErrorMessage](example/lib/models/custom_error_message.dart) through `setInfoMessages` and `setErrorMessages`. These settings are shared.
+- For shared update action labels, extend `ComparatorInfoMessage` with `VersionPolicyInfoMessage` and override `versionDialogSkipAction` and `versionDialogRemindLaterAction`. Explicit `skipLabel` and `remindLaterLabel` values on a policy take precedence.
+- For policy and storefront validation errors, extend `ComparatorErrorMessage` with `VersionPolicyErrorMessage`. Register the messages with the same `setErrorMessages` method.
 
 ## Version ordering
 

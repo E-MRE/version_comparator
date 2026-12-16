@@ -216,4 +216,48 @@ void main() {
       }
     }, () => MockClient((_) async => http.Response('${++calls}', 200)));
   });
+
+  test('A failed refresh preserves the cached release and the saved choice',
+      () async {
+    final VersionPolicyService service = policy;
+    final BaseStoreModel store = AndroidStoreModel('demo');
+    await service.skip(release);
+    await service.check(
+        store: store,
+        localVersion: '1',
+        fetch: () async => DataResult.success(data: release));
+    final DataResult<VersionResponseModel> failed = await service.check(
+        store: store,
+        localVersion: '1',
+        forceRefresh: true,
+        fetch: () async => DataResult.error(message: 'offline'));
+    expect(failed.isNotSuccess, isTrue);
+    final DataResult<VersionResponseModel> cached = await service.check(
+        store: store,
+        localVersion: '1',
+        fetch: () => fail('Expected a cache hit'));
+    expect(cached.data?.storeVersion, release.storeVersion);
+    await service.clearCache();
+    expect(await service.evaluate(release), UpdateDecision.skipped);
+  });
+
+  test('Invalid saved versions cannot suppress a valid release', () async {
+    await storage.write(
+        'version_comparator.choice.demo', '{"version":"bad","skip":true}');
+    expect(await policy.evaluate(release), UpdateDecision.optional);
+  });
+
+  test('A skip compares prerelease identifiers and ignores build metadata',
+      () async {
+    VersionResponseModel candidate(String version) => VersionResponseModel(
+        localVersion: '1',
+        storeVersion: version,
+        updateLink: release.updateLink);
+    await policy.skip(candidate('2.0-rc.02+1'));
+    expect(
+        await policy.evaluate(candidate('2-rc.2+9')), UpdateDecision.skipped);
+    expect(
+        await policy.evaluate(candidate('2.0-rc.10')), UpdateDecision.optional);
+    expect(await policy.evaluate(candidate('2.0')), UpdateDecision.optional);
+  });
 }

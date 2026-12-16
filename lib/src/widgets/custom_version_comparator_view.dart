@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../../version_comparator.dart';
 import '../utils/constants/constants.dart';
+import '../utils/extensions/update_actions_extension.dart';
 import '../utils/mixins/version_result_validator_mixin.dart';
-import 'update_actions.dart';
 import 'version_result_error_dialog_content.dart';
 
 part '../utils/mixins/custom_version_comparator_view_state_mixin.dart';
+part '../utils/mixins/version_comparator_dialog_mixin.dart';
 
 /// Runs a supplied comparison once when mounted. Pass the same policy to the callback for caching.
 class CustomVersionComparatorView<TResult>
@@ -104,12 +105,14 @@ class CustomVersionComparatorView<TResult>
 class _CustomVersionComparatorViewState<TResult>
     extends State<CustomVersionComparatorView<TResult>>
     with
-        _CustomVersionComparatorViewStateMixin<TResult>,
-        VersionResultValidatorMixin {
+        VersionResultValidatorMixin,
+        _VersionComparatorDialogMixin<TResult>,
+        _CustomVersionComparatorViewStateMixin<TResult> {
   @override
   Widget build(BuildContext context) {
     if (_state is VersionComparatorErrorState) {
-      final errorState = (_state as VersionComparatorErrorState);
+      final VersionComparatorErrorState errorState =
+          _state as VersionComparatorErrorState;
       return errorState.isOldVersionError && errorState.data != null
           ? (widget.outOfDateVersionPageBuilder
                   ?.call(context, errorState.message, errorState.data!) ??

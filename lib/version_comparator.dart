@@ -4,6 +4,7 @@ library;
 import 'src/models/index.dart';
 import 'src/services/index.dart';
 import 'src/utils/constants/constants.dart';
+import 'src/utils/enums/app_platform.dart';
 import 'src/utils/helpers/version_compare_service_factory.dart';
 import 'src/utils/mixins/bundle_id_controller_mixin.dart';
 import 'src/utils/results/data_result.dart';
@@ -102,14 +103,15 @@ class VersionComparator extends BaseVersionComparator
     VersionPolicy? policy,
     bool forceRefresh = false,
   }) async {
-    final platform = await getPlatform();
-    final serviceFactory = VersionCompareServiceFactory(platform: platform);
+    final AppPlatform platform = await getPlatform();
+    final VersionCompareServiceFactory serviceFactory =
+        VersionCompareServiceFactory(platform: platform);
     if (!serviceFactory.isSupported) {
       return DataResult.error(
           message: kErrorMessage.platformNotSupportedForThis);
     }
 
-    final bundleResult = await getBundleByOptionalId(
+    final DataResult<String> bundleResult = await getBundleByOptionalId(
       platform: platform,
       androidId: androidId,
       iosId: iosId,
@@ -119,15 +121,15 @@ class VersionComparator extends BaseVersionComparator
       return DataResult.error(message: bundleResult.message);
     }
 
-    var local = customLocalVersion;
+    String? local = customLocalVersion;
     if (policy?.cacheDuration != null && local == null) {
-      final installed = await getCurrentAppVersion();
+      final DataResult<String> installed = await getCurrentAppVersion();
       if (installed.isNotSuccess || installed.data == null) {
         return DataResult.error(message: installed.message);
       }
       local = installed.data;
     }
-    final service = serviceFactory.getCompareService(
+    final VersionCompareService service = serviceFactory.getCompareService(
       dataService: dataService ?? HttpRemoteDataManager(),
       bundleId: bundleResult.data ?? kEmpty,
       customLocalVersion: local,

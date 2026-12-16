@@ -31,7 +31,7 @@ class ColumnBySpace extends StatelessWidget {
     if (children.isEmpty) return [];
     final list = <Widget>[space];
 
-    for (var item in children) {
+    for (final Widget item in children) {
       list.add(item);
       list.add(space);
     }

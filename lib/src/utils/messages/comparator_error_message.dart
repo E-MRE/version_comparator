@@ -44,3 +44,18 @@ abstract class ComparatorErrorMessage {
   String get platformNotSupportedForThis =>
       'Current platform is not supported to the automatic version compare. Please use custom comparator in this platform';
 }
+
+/// Configuration and action errors for apps that customize [ComparatorErrorMessage].
+mixin VersionPolicyErrorMessage on ComparatorErrorMessage {
+  /// A configured cache or reminder duration must be positive.
+  String get invalidPolicyDuration => 'Must be positive';
+
+  /// The country code must contain two ASCII letters.
+  String get invalidStoreCountry => 'Expected two letters';
+
+  /// A reminder was requested without configuring a duration.
+  String get remindersDisabled => 'Reminders are disabled';
+
+  /// A skip was requested while skipping is disabled.
+  String get skippingDisabled => 'Skipping is disabled';
+}

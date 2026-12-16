@@ -45,3 +45,12 @@ abstract class ComparatorInfoMessage {
   /// Label for acknowledging a lookup error.
   String get checkVersionOkAction => 'OK';
 }
+
+/// Optional update actions for apps that customize [ComparatorInfoMessage].
+mixin VersionPolicyInfoMessage on ComparatorInfoMessage {
+  /// Label for postponing the current release.
+  String get versionDialogRemindLaterAction => 'Remind me later';
+
+  /// Label for skipping the current release.
+  String get versionDialogSkipAction => 'Skip this version';
+}
