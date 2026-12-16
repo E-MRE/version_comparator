@@ -3,7 +3,8 @@ import '../entities/entity_model.dart';
 import '../entities/store/base_store_model.dart';
 
 /// Inputs for comparing a local release with a typed custom response.
-class CustomVersionCompareParameterModel<TData extends EntityModel<TData>> {
+final class CustomVersionCompareParameterModel<
+    TData extends EntityModel<TData>> {
   /// Entity used for decoding the response.
   final TData parseModel;
 
@@ -20,7 +21,7 @@ class CustomVersionCompareParameterModel<TData extends EntityModel<TData>> {
   final String? Function(TData parseModel)? updateLinkGetter;
 
   /// Groups a store, parser and version converter for one comparison.
-  CustomVersionCompareParameterModel({
+  const CustomVersionCompareParameterModel({
     required this.parseModel,
     required this.currentAppVersion,
     required this.versionConvertService,

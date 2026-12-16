@@ -9,13 +9,13 @@ import '../../abstracts/version_convert_service.dart';
 import '../http_remote_data_manager.dart';
 import 'ios_version_convert_manager.dart';
 
-class IosVersionCompareManager extends StoreVersionCompareService {
+final class IosVersionCompareManager extends StoreVersionCompareService {
   IosVersionCompareManager(
       {super.customLocalVersion,
       required this.dataService,
       String? countryCode,
       required String bundleId})
-      : versionConvertService = IosVersionConvertManager(),
+      : versionConvertService = const IosVersionConvertManager(),
         store = IosStoreModel(bundleId, countryCode: countryCode);
 
   IosVersionCompareManager.httpService(
@@ -23,9 +23,9 @@ class IosVersionCompareManager extends StoreVersionCompareService {
       String? countryCode,
       required String bundleId})
       : store = IosStoreModel(bundleId, countryCode: countryCode),
-        dataService = HttpRemoteDataManager(),
+        dataService = const HttpRemoteDataManager(),
         versionConvertService =
-            versionConvertService ?? IosVersionConvertManager();
+            versionConvertService ?? const IosVersionConvertManager();
 
   @override
   final BaseStoreModel store;

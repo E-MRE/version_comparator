@@ -10,7 +10,7 @@ import 'services/my_version_convert_manager.dart';
 void main() => runApp(const MyApp());
 
 /// Demonstrates both local fixtures and a custom Apple lookup.
-class MyApp extends StatelessWidget {
+final class MyApp extends StatelessWidget {
   const MyApp({super.key, this.storage = const PreferencesVersionStorage()});
 
   final VersionStorage storage;
@@ -29,7 +29,7 @@ class MyApp extends StatelessWidget {
 }
 
 /// Offers separate controls for the offline and online examples.
-class MyHomePage extends StatefulWidget {
+final class MyHomePage extends StatefulWidget {
   const MyHomePage({super.key, required this.storage});
 
   final VersionStorage storage;
@@ -38,9 +38,9 @@ class MyHomePage extends StatefulWidget {
   State<MyHomePage> createState() => _MyHomePageState();
 }
 
-class _MyHomePageState extends State<MyHomePage> {
+final class _MyHomePageState extends State<MyHomePage> {
   static const _link = 'https://apps.apple.com/tr/app/focus/id1531322770';
-  final _release = VersionResponseModel(
+  final _release = const VersionResponseModel(
     localVersion: '1.0.0',
     storeVersion: '1.0.1',
     updateLink: _link,
@@ -64,8 +64,8 @@ class _MyHomePageState extends State<MyHomePage> {
   @override
   void initState() {
     super.initState();
-    VersionComparator.instance.setInfoMessages(CustomInfoMessage());
-    VersionComparator.instance.setErrorMessages(CustomErrorMessage());
+    VersionComparator.instance.setInfoMessages(const CustomInfoMessage());
+    VersionComparator.instance.setErrorMessages(const CustomErrorMessage());
   }
 
   Future<void> _compare() async {
@@ -74,12 +74,12 @@ class _MyHomePageState extends State<MyHomePage> {
     final result = await VersionComparator.instance.customCompare(
       localVersion: '2.0.45',
       policy: _live,
-      store: MyStoreModel(appId: 'com.mars.FocusId'),
+      store: const MyStoreModel(appId: 'com.mars.FocusId'),
       customUpdateLink: (_) => link ?? _link,
       onConvertVersion: (body) {
         final response = MyVersionResponseModel.fromResponse(body);
         link = response.updateLink;
-        return MyVersionConvertManager().convert(response).data;
+        return const MyVersionConvertManager().convert(response).data;
       },
     );
     if (!mounted) return;

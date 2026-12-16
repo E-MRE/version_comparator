@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../utils/constants/constants.dart';
 
-class VersionResultErrorDialogContent extends StatelessWidget {
+final class VersionResultErrorDialogContent extends StatelessWidget {
   const VersionResultErrorDialogContent(
       {super.key, required this.content, required this.onPressed});
 

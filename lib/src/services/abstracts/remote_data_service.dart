@@ -6,6 +6,9 @@ import '../../utils/results/result.dart';
 
 /// Transport contract for store lookups and JSON submissions.
 abstract class RemoteDataService {
+  /// Creates a remote data service.
+  const RemoteDataService();
+
   /// Default headers for requests without explicit headers.
   Map<String, String> get baseHeader => {'content-type': 'application/json'};
 

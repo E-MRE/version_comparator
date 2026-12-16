@@ -1,6 +1,8 @@
 import 'package:version_comparator/version_comparator.dart';
 
-class CustomInfoMessage extends ComparatorInfoMessage {
+final class CustomInfoMessage extends ComparatorInfoMessage {
+  const CustomInfoMessage();
+
   @override
   String get versionDialogTitle => 'New version available';
 

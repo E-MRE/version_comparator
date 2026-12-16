@@ -3,19 +3,19 @@ import '../../utils/enums/update_decision.dart';
 import '../abstracts/version_comparator_state.dart';
 
 /// The comparison has not started yet.
-class VersionComparatorInitialState extends VersionComparatorState {
+final class VersionComparatorInitialState extends VersionComparatorState {
   /// Represents a newly mounted view.
   const VersionComparatorInitialState();
 }
 
 /// A lookup or a saved prompt decision is pending.
-class VersionComparatorLoadingState extends VersionComparatorState {
+final class VersionComparatorLoadingState extends VersionComparatorState {
   /// Indicates that the view is waiting for a result.
   const VersionComparatorLoadingState();
 }
 
 /// The lookup completed without finding a newer release.
-class VersionComparatorSuccessState extends VersionComparatorState {
+final class VersionComparatorSuccessState extends VersionComparatorState {
   /// Carries the completed comparison.
   const VersionComparatorSuccessState(this.data);
 
@@ -24,7 +24,7 @@ class VersionComparatorSuccessState extends VersionComparatorState {
 }
 
 /// A lookup failed or an update needs to be presented.
-class VersionComparatorErrorState extends VersionComparatorState {
+final class VersionComparatorErrorState extends VersionComparatorState {
   /// Distinguishes lookup failures from outdated versions.
   const VersionComparatorErrorState(
       {required this.message, this.data, required this.isOldVersionError});
@@ -40,7 +40,7 @@ class VersionComparatorErrorState extends VersionComparatorState {
 }
 
 /// A newer release exists but the user has skipped or postponed it.
-class VersionComparatorSuppressedState extends VersionComparatorState {
+final class VersionComparatorSuppressedState extends VersionComparatorState {
   /// Records the release and the user choice that suppressed the prompt.
   const VersionComparatorSuppressedState(this.data, this.decision);
 

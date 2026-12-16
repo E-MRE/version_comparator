@@ -2,7 +2,7 @@ import '../constants/constants.dart';
 import 'regexp_helper.dart';
 
 /// Validates one optional storefront code and formats it for each store.
-class StoreCountry {
+final class StoreCountry {
   /// Uses the default storefront when [countryCode] is null.
   StoreCountry(String? countryCode) : _code = countryCode?.trim() {
     if (_code != null && !RegExpHelper.countryCode.hasMatch(_code)) {

@@ -7,6 +7,9 @@ import '../../abstracts/version_convert_service.dart';
 /// Extracts the release version from a Google Play response.
 class AndroidVersionConvertManager
     extends VersionConvertService<EmptyEntityModel> {
+  /// Creates a Google Play version converter.
+  const AndroidVersionConvertManager();
+
   @override
   DataResult<String> convert(EmptyEntityModel entity) {
     final version = RegExpHelper.androidVersion(entity.responseBody);

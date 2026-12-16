@@ -3,7 +3,7 @@ import '../../../utils/helpers/store_country.dart';
 import 'base_store_model.dart';
 
 /// App Store endpoint and application identifier.
-class IosStoreModel extends BaseStoreModel {
+final class IosStoreModel extends BaseStoreModel {
   @override
   final String storeUrl;
   @override
@@ -12,7 +12,7 @@ class IosStoreModel extends BaseStoreModel {
   final String versionQuery;
 
   /// Uses an explicit endpoint and pre-encoded query.
-  IosStoreModel.custom(
+  const IosStoreModel.custom(
       {required this.storeUrl,
       required this.appId,
       required this.versionQuery});

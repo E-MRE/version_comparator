@@ -10,11 +10,12 @@ import 'huawei_layout_data_model.dart';
 part 'huawei_version_entity_model.g.dart';
 
 @JsonSerializable()
-class HuaweiVersionEntityModel extends EntityModel<HuaweiVersionEntityModel> {
-  HuaweiVersionEntityModel({String? responseBody, this.layoutData})
+final class HuaweiVersionEntityModel
+    extends EntityModel<HuaweiVersionEntityModel> {
+  const HuaweiVersionEntityModel({String? responseBody, this.layoutData})
       : responseBody = responseBody ?? kEmpty;
 
-  HuaweiVersionEntityModel.empty()
+  const HuaweiVersionEntityModel.empty()
       : responseBody = '',
         layoutData = null;
 

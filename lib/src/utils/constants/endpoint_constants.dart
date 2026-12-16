@@ -1,4 +1,6 @@
-class EndpointConstants {
+final class EndpointConstants {
+  const EndpointConstants._();
+
   static const String androidStoreUrl =
       'https://play.google.com/store/apps/details';
   static const String iosStoreUrl = 'https://itunes.apple.com/lookup';

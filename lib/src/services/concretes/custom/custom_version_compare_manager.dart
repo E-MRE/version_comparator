@@ -8,7 +8,7 @@ import '../http_remote_data_manager.dart';
 /// Checks a custom endpoint using the supplied version and link parsers.
 class CustomVersionCompareManager extends VersionCompareByQueryService {
   /// Checks a custom store using the provided transport.
-  CustomVersionCompareManager({
+  const CustomVersionCompareManager({
     required this.dataService,
     required this.localVersion,
     required this.onConvertVersion,
@@ -17,12 +17,12 @@ class CustomVersionCompareManager extends VersionCompareByQueryService {
   });
 
   /// Checks a custom store using the default HTTP transport.
-  CustomVersionCompareManager.httpService({
+  const CustomVersionCompareManager.httpService({
     required this.localVersion,
     required this.onConvertVersion,
     required this.store,
     this.customUpdateLink,
-  }) : dataService = HttpRemoteDataManager();
+  }) : dataService = const HttpRemoteDataManager();
 
   @override
   final BaseStoreModel store;

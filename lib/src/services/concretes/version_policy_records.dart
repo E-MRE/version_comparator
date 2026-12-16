@@ -3,7 +3,7 @@ import 'dart:convert';
 import '../abstracts/version_storage.dart';
 
 /// Encodes policy records and isolates storage failures from version checks.
-class VersionPolicyRecords {
+final class VersionPolicyRecords {
   /// Reports read and write failures through the policy callback.
   const VersionPolicyRecords(this._storage, this._onStorageError);
 

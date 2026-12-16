@@ -10,12 +10,12 @@ import 'version_compare_service.dart';
 abstract class HuaweiVersionCompareService extends StoreVersionCompareService
     with HttpHeaderKeyValueMixin {
   /// Creates an AppGallery lookup with an optional version override.
-  HuaweiVersionCompareService({super.customLocalVersion});
+  const HuaweiVersionCompareService({super.customLocalVersion});
 
   /// Retrieves the interface code used by AppGallery.
   Future<DataResult<String>> getInterfaceCode() async {
     final result = await dataService.getData(
-      GetDataServiceParameterModel(
+      const GetDataServiceParameterModel(
           url: EndpointConstants.huaweiInterfaceCodeUrl),
     );
 

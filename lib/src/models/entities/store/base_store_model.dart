@@ -1,5 +1,8 @@
 /// Identifies the app and endpoint used by a version check.
 abstract class BaseStoreModel {
+  /// Creates a store model.
+  const BaseStoreModel();
+
   /// Endpoint without its query string.
   String get storeUrl;
 

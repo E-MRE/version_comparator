@@ -7,14 +7,14 @@ import 'huawei_app_data_model.dart';
 part 'huawei_layout_data_model.g.dart';
 
 @JsonSerializable()
-class HuaweiLayoutDataModel extends EntityModel<HuaweiLayoutDataModel> {
+final class HuaweiLayoutDataModel extends EntityModel<HuaweiLayoutDataModel> {
   final List<HuaweiAppDataModel>? dataList;
 
   @override
   @JsonKey(includeFromJson: false)
   final String responseBody;
 
-  HuaweiLayoutDataModel({this.dataList, String? responseBody})
+  const HuaweiLayoutDataModel({this.dataList, String? responseBody})
       : responseBody = responseBody ?? kEmpty;
 
   factory HuaweiLayoutDataModel.fromJson(Map<String, dynamic> json) =>

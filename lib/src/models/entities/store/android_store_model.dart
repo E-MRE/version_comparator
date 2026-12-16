@@ -3,7 +3,7 @@ import '../../../utils/helpers/store_country.dart';
 import 'base_store_model.dart';
 
 /// Google Play endpoint and application identifier.
-class AndroidStoreModel extends BaseStoreModel {
+final class AndroidStoreModel extends BaseStoreModel {
   @override
   final String storeUrl;
   @override
@@ -12,7 +12,7 @@ class AndroidStoreModel extends BaseStoreModel {
   final String versionQuery;
 
   /// Uses an explicit endpoint and pre-encoded query.
-  AndroidStoreModel.custom(
+  const AndroidStoreModel.custom(
       {required this.storeUrl,
       required this.appId,
       required this.versionQuery});

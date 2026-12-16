@@ -9,20 +9,20 @@ import '../../abstracts/version_convert_service.dart';
 import '../http_remote_data_manager.dart';
 import 'huawei_version_convert_manager.dart';
 
-class HuaweiVersionCompareManager extends HuaweiVersionCompareService {
+final class HuaweiVersionCompareManager extends HuaweiVersionCompareService {
   HuaweiVersionCompareManager(
       {super.customLocalVersion,
       required this.dataService,
       required String appId})
-      : versionConvertService = HuaweiVersionConvertManager(),
+      : versionConvertService = const HuaweiVersionConvertManager(),
         store = HuaweiStoreModel(appId);
 
   HuaweiVersionCompareManager.httpService(
       {VersionConvertService? versionConvertService, required String appId})
       : store = HuaweiStoreModel(appId),
-        dataService = HttpRemoteDataManager(),
+        dataService = const HttpRemoteDataManager(),
         versionConvertService =
-            versionConvertService ?? HuaweiVersionConvertManager();
+            versionConvertService ?? const HuaweiVersionConvertManager();
 
   @override
   final BaseStoreModel store;

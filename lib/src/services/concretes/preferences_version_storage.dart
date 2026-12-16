@@ -3,7 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../abstracts/version_storage.dart';
 
 /// Persists choices and store metadata across application launches.
-class PreferencesVersionStorage implements VersionStorage {
+final class PreferencesVersionStorage implements VersionStorage {
   /// Creates a lazy adapter. No plugin calls are made until the first operation.
   const PreferencesVersionStorage();
 

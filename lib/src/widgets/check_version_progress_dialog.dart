@@ -4,7 +4,7 @@ import '../utils/constants/constants.dart';
 import 'column_by_space.dart';
 
 /// Loading overlay displayed above the child during an update check.
-class CheckVersionProgressDialog extends StatelessWidget {
+final class CheckVersionProgressDialog extends StatelessWidget {
   /// Creates an overlay with optional progress content and message.
   const CheckVersionProgressDialog({
     super.key,

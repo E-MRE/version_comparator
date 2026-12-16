@@ -102,7 +102,7 @@ class CustomVersionComparatorView<TResult>
       _CustomVersionComparatorViewState<TResult>();
 }
 
-class _CustomVersionComparatorViewState<TResult>
+final class _CustomVersionComparatorViewState<TResult>
     extends State<CustomVersionComparatorView<TResult>>
     with
         VersionResultValidatorMixin,

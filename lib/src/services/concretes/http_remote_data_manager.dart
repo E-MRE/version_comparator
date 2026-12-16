@@ -13,6 +13,9 @@ import '../abstracts/remote_data_service.dart';
 
 /// HTTP transport that closes the client after every request.
 class HttpRemoteDataManager extends RemoteDataService {
+  /// Creates an HTTP transport manager.
+  const HttpRemoteDataManager();
+
   /// Parses the complete request URL.
   Uri getUri(ServiceParameterModel parameterModel) =>
       Uri.parse(parameterModel.getUrl());
