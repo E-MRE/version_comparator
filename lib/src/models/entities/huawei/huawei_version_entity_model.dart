@@ -46,8 +46,9 @@ class HuaweiVersionEntityModel extends EntityModel<HuaweiVersionEntityModel> {
       _$HuaweiVersionEntityModelFromJson(json);
 
   factory HuaweiVersionEntityModel.fromResponse(String body) {
-    final json = jsonDecode(body);
-    return _$HuaweiVersionEntityModelFromJson(json);
+    final entity = _$HuaweiVersionEntityModelFromJson(jsonDecode(body));
+    return HuaweiVersionEntityModel(
+        responseBody: body, layoutData: entity.layoutData);
   }
 
   @override

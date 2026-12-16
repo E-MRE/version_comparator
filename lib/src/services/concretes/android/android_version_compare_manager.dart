@@ -9,19 +9,23 @@ import '../../abstracts/version_convert_service.dart';
 import '../http_remote_data_manager.dart';
 import 'android_version_convert_manager.dart';
 
-class AndroidVersionCompareManager extends VersionCompareByQueryService {
+class AndroidVersionCompareManager extends StoreVersionCompareService {
   AndroidVersionCompareManager({
+    super.customLocalVersion,
     required this.dataService,
     required this.versionConvertService,
+    String? countryCode,
     required String bundleId,
-  }) : store = AndroidStoreModel(bundleId);
+  }) : store = AndroidStoreModel(bundleId, countryCode: countryCode);
 
   AndroidVersionCompareManager.httpService({
     VersionConvertService? versionConvertService,
+    String? countryCode,
     required String bundleId,
-  })  : store = AndroidStoreModel(bundleId),
+  })  : store = AndroidStoreModel(bundleId, countryCode: countryCode),
         dataService = HttpRemoteDataManager(),
-        versionConvertService = versionConvertService ?? AndroidVersionConvertManager();
+        versionConvertService =
+            versionConvertService ?? AndroidVersionConvertManager();
 
   @override
   final BaseStoreModel store;
@@ -32,18 +36,12 @@ class AndroidVersionCompareManager extends VersionCompareByQueryService {
   final VersionConvertService versionConvertService;
 
   @override
-  Future<DataResult<VersionResponseModel>> getVersion({Map<String, String>? customHeader}) async {
-    final bundleIdResult = await getBundleId();
-    if (bundleIdResult.isNotSuccess) {
-      return DataResult.error(message: bundleIdResult.message);
-    }
-
-    return getVersionByQuery(
+  Future<DataResult<VersionResponseModel>> getVersion(
+      {Map<String, String>? customHeader}) async {
+    return getConvertedVersion<EmptyEntityModel>(
+      fromResponse: EmptyEntityModel.fromResponse,
+      converter: versionConvertService,
       customHeader: customHeader,
-      onConvertVersion: (responseBody) {
-        final versionResult = versionConvertService.convert(EmptyEntityModel.fromResponse(responseBody));
-        return versionResult.data;
-      },
     );
   }
 }

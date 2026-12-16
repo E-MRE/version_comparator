@@ -1,30 +1,41 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
+import 'package:example/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:example/main.dart';
+import 'package:version_comparator/version_comparator.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
+  testWidgets('Shows the example versions and dismisses the update dialog', (
+    tester,
+  ) async {
     await tester.pumpWidget(const MyApp());
+    expect(find.text('Compare App Version'), findsOneWidget);
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    await tester.tap(find.text('Show Alert Dialog'));
+    await tester.pumpAndSettle();
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(find.text('Update from 1.0.0 to 1.0.1?'), findsOneWidget);
+    expect(find.text('Update'), findsOneWidget);
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+  });
+
+  testWidgets('Skip and reset work without contacting a store', (tester) async {
+    await tester.pumpWidget(MyApp(storage: MemoryVersionStorage()));
+    final check = find.text('Check with saved choices');
+    await tester.tap(check);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Skip this version'));
+    await tester.pumpAndSettle();
+    await tester.tap(check);
+    await tester.pumpAndSettle();
+    expect(find.text('You skipped this version.'), findsOneWidget);
+    await tester.tap(find.text('Reset choices and cache'));
+    await tester.pumpAndSettle();
+    await tester.tap(check);
+    await tester.pumpAndSettle();
+    expect(find.text('Remind me later'), findsOneWidget);
   });
 }

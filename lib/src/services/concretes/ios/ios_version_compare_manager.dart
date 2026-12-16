@@ -7,13 +7,25 @@ import '../../abstracts/remote_data_service.dart';
 import '../../abstracts/version_compare_service.dart';
 import '../../abstracts/version_convert_service.dart';
 import '../http_remote_data_manager.dart';
+import 'ios_version_convert_manager.dart';
 
-class IosVersionCompareManager extends VersionCompareByQueryService {
-  IosVersionCompareManager({required this.dataService, required String bundleId}) : store = IosStoreModel(bundleId);
+class IosVersionCompareManager extends StoreVersionCompareService {
+  IosVersionCompareManager(
+      {super.customLocalVersion,
+      required this.dataService,
+      String? countryCode,
+      required String bundleId})
+      : versionConvertService = IosVersionConvertManager(),
+        store = IosStoreModel(bundleId, countryCode: countryCode);
 
-  IosVersionCompareManager.httpService({VersionConvertService? versionConvertService, required String bundleId})
-      : store = IosStoreModel(bundleId),
-        dataService = HttpRemoteDataManager();
+  IosVersionCompareManager.httpService(
+      {VersionConvertService? versionConvertService,
+      String? countryCode,
+      required String bundleId})
+      : store = IosStoreModel(bundleId, countryCode: countryCode),
+        dataService = HttpRemoteDataManager(),
+        versionConvertService =
+            versionConvertService ?? IosVersionConvertManager();
 
   @override
   final BaseStoreModel store;
@@ -21,17 +33,28 @@ class IosVersionCompareManager extends VersionCompareByQueryService {
   @override
   final RemoteDataService dataService;
 
-  @override
-  Future<DataResult<VersionResponseModel>> getVersion({Map<String, String>? customHeader}) async {
-    final bundleIdResult = await getBundleId();
-    if (bundleIdResult.isNotSuccess) {
-      return DataResult.error(message: bundleIdResult.message);
-    }
+  final VersionConvertService versionConvertService;
 
-    return getVersionByQuery(
+  // Rotate Apple's lookup URL hourly without changing the local cache key.
+  String get _lookupQuery {
+    final DateTime now = DateTime.now().toUtc();
+    final String hour = '${now.year}'
+        '${now.month.toString().padLeft(2, '0')}'
+        '${now.day.toString().padLeft(2, '0')}'
+        '${now.hour.toString().padLeft(2, '0')}';
+    return '${store.versionQuery}&_cb=$hour';
+  }
+
+  @override
+  Future<DataResult<VersionResponseModel>> getVersion(
+      {Map<String, String>? customHeader}) async {
+    return getConvertedVersion<IosVersionEntityModel>(
+      requestQuery: _lookupQuery,
+      fromResponse: (body) =>
+          IosVersionEntityModel.fromResponse(body, bundleId: store.appId),
+      converter: versionConvertService,
+      updateLink: (entity) => entity.storeUrl,
       customHeader: customHeader,
-      customUpdateLink: (body) => IosVersionEntityModel.fromResponse(body).storeUrl,
-      onConvertVersion: (responseBody) => IosVersionEntityModel.fromResponse(responseBody).storeVersion,
     );
   }
 }

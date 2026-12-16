@@ -3,157 +3,82 @@ import 'package:flutter/material.dart';
 import '../../../version_comparator.dart';
 import '../../utils/constants/constants.dart';
 
+/// Handles a failed lookup.
 typedef VoidCompareErrorCallback = void Function(String message);
+
+/// Handles an available update.
 typedef VoidOutOfDateVersionErrorCallback = void Function(
     String message, VersionResponseModel data);
+
+/// Handles an up-to-date result.
 typedef VoidVersionComparatorSuccessCallback = void Function(
     VersionResponseModel data);
+
+/// Asynchronously obtains a comparison result.
 typedef FutureVersionResponseCallback = Future<DataResult<VersionResponseModel>>
     Function();
+
+/// Builds a view from a lookup failure.
 typedef VersionCompareErrorViewBuilder = Widget Function(
     BuildContext context, String message);
+
+/// Builds a view from a newer release.
 typedef VersionOutOfDateViewBuilder = Widget Function(
     BuildContext context, String message, VersionResponseModel data);
 
-///Version comparator widget. It's a [StatefulWidget]. It basically manages all version compare process.
-///There are three options for comparator widget. First one full custom mode, second one is widget mode and last of them is
-///alertDialog mode.
+/// Shared configuration for automatic and callback-driven comparison views.
 abstract class VersionComparatorView<TResult> extends StatefulWidget {
+  /// Uses custom pages when provided and dialogs otherwise.
   VersionComparatorView({
     super.key,
-
-    ///Version compare callback. When call this function it returns Future version model.
     required this.onVersionCompareCallback,
-
-    ///App version control page. It needs for display page after version compare operation.
     required this.child,
-
-    ///When state changed this function calls.
     this.onStateChanged,
-
-    ///When app is out of date, this function calls.
     this.onOutOfDateVersionError,
-
-    ///Custom version dialog service.
     VersionDialogService? versionDialogService,
-
-    /// In the widget mode and any error happens than this builder shows widget.
     this.errorPageBuilder,
-
-    ///In the widget mode and app is out of date than this builder shows widget.
     this.outOfDateVersionPageBuilder,
-
-    ///In the dialog mode and user pop the alert dialog this function calls.
     this.onAfterPopDialog,
-
-    ///Pop dialog result
     this.popVersionDialogResult,
-
-    ///When version compare success than function triggers.
     this.onCompareSuccess,
-
-    ///When any error happens in the compare process than function triggers.
     this.onCompareError,
-
-    ///In the alertDialog mode and any error happens than this builder triggers.
     this.invalidVersionDialogContentBuilder,
-
-    ///Comparator widget mode. Default value is widget.
     this.loadingType = CheckVersionLoadingType.widget,
-
-    ///In the alertDialog mode and app version is out of date than this builder triggers.
     this.outOfDateVersionDialogContentBuilder,
-
-    ///Loading widget size.
     this.loadingWidgetSize = kLoadingWidgetSize,
-
-    ///Set loading text visibility. Default value is true
     this.isLoadingTextVisible = true,
-
-    ///Set child expand. Default value is false.
     this.isChildExpandedInStack = false,
-
-    ///Set alert dialog dismissible. Default value is false.
     this.isDismissibleWhenGetDataError = false,
-
-    ///Set app version update is required. Default value is false.
     this.isUpdateRequired = false,
-
-    ///Set alert dialog cancel button visibility. Default value is false.
     this.isCancelActionVisible = true,
-
-    ///Empty space between widgets.
     this.spaceAroundChild = kMediumSpace,
-
-    ///Custom loading widget
     this.loadingWidget,
-
-    ///Custom loading text
     this.loadingText,
   }) : dialogService =
             versionDialogService ?? VersionComparator.instance.dialogService;
 
+  /// Displays progress above the child and reports results through dialogs.
   VersionComparatorView.alertDialog({
     super.key,
-
-    ///Version compare callback. When call this function it returns Future version model.
     required this.onVersionCompareCallback,
-
-    ///App version control page. It needs for display page after version compare operation.
     required this.child,
-
-    ///When state changed this function calls.
     this.onStateChanged,
-
-    ///When app is out of date, this function calls.
     this.onOutOfDateVersionError,
-
-    ///Custom version dialog service.
     VersionDialogService? versionDialogService,
-
-    ///In the dialog mode and user pop the alert dialog this function calls.
     this.onAfterPopDialog,
-
-    ///Pop dialog result
     this.popVersionDialogResult,
-
-    ///When version compare success than function triggers.
     this.onCompareSuccess,
-
-    ///When any error happens in the compare process than function triggers.
     this.onCompareError,
-
-    ///In the alertDialog mode and any error happens than this builder triggers.
     this.invalidVersionDialogContentBuilder,
-
-    ///In the alertDialog mode and app version is out of date than this builder triggers.
     this.outOfDateVersionDialogContentBuilder,
-
-    ///Loading widget size.
     this.loadingWidgetSize = kLoadingWidgetSize,
-
-    ///Set loading text visibility. Default value is true
     this.isLoadingTextVisible = true,
-
-    ///Set child expand. Default value is false.
     this.isChildExpandedInStack = false,
-
-    ///Set alert dialog dismissible. Default value is false.
     this.isDismissibleWhenGetDataError = false,
-
-    ///Set app version update is required. Default value is false.
     this.isUpdateRequired = false,
-
-    ///Set alert dialog cancel button visibility. Default value is false.
     this.isCancelActionVisible = true,
-
-    ///Empty space between widgets.
     this.spaceAroundChild = kMediumSpace,
-
-    ///Custom loading widget
     this.loadingWidget,
-
-    ///Custom loading text
     this.loadingText,
   })  : errorPageBuilder = null,
         outOfDateVersionPageBuilder = null,
@@ -161,52 +86,23 @@ abstract class VersionComparatorView<TResult> extends StatefulWidget {
         dialogService =
             versionDialogService ?? VersionComparator.instance.dialogService;
 
+  /// Uses page builders for failures and outdated versions.
   const VersionComparatorView.widget({
     super.key,
-
-    /// In the widget mode and any error happens than this builder shows widget.
     this.errorPageBuilder,
-
-    ///In the widget mode and app is out of date than this builder shows widget.
     this.outOfDateVersionPageBuilder,
-
-    ///Version compare callback. When call this function it returns Future version model.
     required this.onVersionCompareCallback,
-
-    ///App version control page. It needs for display page after version compare operation.
     required this.child,
-
-    ///When state changed this function calls.
     this.onStateChanged,
-
-    ///When app is out of date, this function calls.
     this.onOutOfDateVersionError,
-
-    ///When version compare success than function triggers.
     this.onCompareSuccess,
-
-    ///When any error happens in the compare process than function triggers.
     this.onCompareError,
-
-    ///Loading widget size.
     this.loadingWidgetSize = kLoadingWidgetSize,
-
-    ///Set loading text visibility. Default value is true
     this.isLoadingTextVisible = true,
-
-    ///Set child expand. Default value is false.
     this.isChildExpandedInStack = false,
-
-    ///Set app version update is required. Default value is false.
     this.isUpdateRequired = false,
-
-    ///Empty space between widgets.
     this.spaceAroundChild = kMediumSpace,
-
-    ///Custom loading widget
     this.loadingWidget,
-
-    ///Custom loading text
     this.loadingText,
   })  : loadingType = CheckVersionLoadingType.widget,
         dialogService = null,
@@ -217,34 +113,72 @@ abstract class VersionComparatorView<TResult> extends StatefulWidget {
         popVersionDialogResult = null,
         onAfterPopDialog = null;
 
+  /// Builds a page for a failed check.
   final VersionCompareErrorViewBuilder? errorPageBuilder;
+
+  /// Builds a replacement dialog for a failed check.
   final VersionCompareErrorViewBuilder? invalidVersionDialogContentBuilder;
+
+  /// Builds a page when an update is available.
   final VersionOutOfDateViewBuilder? outOfDateVersionPageBuilder;
+
+  /// Replaces the update dialog body.
   final VersionOutOfDateViewBuilder? outOfDateVersionDialogContentBuilder;
 
+  /// Fetches the versions when this view first mounts.
   final FutureVersionResponseCallback onVersionCompareCallback;
+
+  /// Receives the lookup failure message.
   final VoidCompareErrorCallback? onCompareError;
+
+  /// Receives an update that should be presented.
   final VoidOutOfDateVersionErrorCallback? onOutOfDateVersionError;
+
+  /// Receives a result with no detected update.
   final VoidVersionComparatorSuccessCallback? onCompareSuccess;
 
+  /// Receives the route result after dismissal.
   final void Function(TResult? result)? onAfterPopDialog;
+
+  /// Observes comparison state transitions.
   final void Function(VersionComparatorState state)? onStateChanged;
 
+  /// App content displayed when no replacement page is needed.
   final Widget child;
+
+  /// Overrides the progress indicator.
   final Widget? loadingWidget;
 
+  /// Presents dialogs when page builders are absent.
   final VersionDialogService? dialogService;
+
+  /// Selects inline or overlay progress.
   final CheckVersionLoadingType loadingType;
+
+  /// Result returned by the default dialog actions.
   final TResult? popVersionDialogResult;
 
+  /// Fills the overlay stack with the child.
   final bool isChildExpandedInStack;
+
+  /// Shows text below the progress indicator.
   final bool isLoadingTextVisible;
+
+  /// Allows barrier taps to dismiss a failed lookup.
   final bool isDismissibleWhenGetDataError;
+
+  /// Forces every recognized update, overriding the minimum version.
   final bool isUpdateRequired;
+
+  /// Shows Cancel on optional prompts without a reminder action.
   final bool isCancelActionVisible;
 
+  /// Side length of the progress indicator.
   final double loadingWidgetSize;
+
+  /// Spacing around loading content.
   final double spaceAroundChild;
 
+  /// Overrides the default progress label.
   final String? loadingText;
 }

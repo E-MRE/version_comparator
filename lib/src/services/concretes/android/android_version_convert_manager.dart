@@ -4,24 +4,14 @@ import '../../../utils/helpers/regexp_helper.dart';
 import '../../../utils/results/data_result.dart';
 import '../../abstracts/version_convert_service.dart';
 
+/// Extracts the release version from a Google Play response.
 class AndroidVersionConvertManager
     extends VersionConvertService<EmptyEntityModel> {
   @override
   DataResult<String> convert(EmptyEntityModel entity) {
-    final firstMatch =
-        RegExpHelper.androidVersionRegExp.firstMatch(entity.responseBody);
-
-    return _checkRegExpVersion(firstMatch);
+    final version = RegExpHelper.androidVersion(entity.responseBody);
+    return version == null
+        ? DataResult.error(message: kErrorMessage.versionNotMatch)
+        : DataResult.success(data: version);
   }
-}
-
-DataResult<String> _checkRegExpVersion(RegExpMatch? regExpMatch) {
-  if (regExpMatch == null || regExpMatch.groupCount < 1) {
-    return DataResult.error(message: kErrorMessage.versionNotMatch);
-  }
-
-  final version = regExpMatch.group(1);
-  return version == null || version.isEmpty
-      ? DataResult.error(message: kErrorMessage.versionNotMatch)
-      : DataResult.success(data: version);
 }

@@ -1,13 +1,12 @@
 name: version_comparator
-description: An app version comparator between app stores and local version. It support Android, iOS and Huawei platforms. 
-  Also custom version compare is possible.
+description: Compare Flutter app versions with Google Play, the App Store, AppGallery or a custom API. Show required or optional updates, reminders and skips.
 repository: https://github.com/E-MRE/version_comparator/
 issue_tracker: https://github.com/E-MRE/version_comparator/issues?q=is%3Aopen 
 version: 1.0.23
 
 environment:
   sdk: '>=3.4.1 <4.0.0'
-  flutter: ">=1.17.0"
+  flutter: '>=3.22.0'
 
 dependencies:
   flutter:
@@ -16,12 +15,14 @@ dependencies:
   #Json Operations
   json_annotation: ^4.9.0
 
-  #Networking
+  # Store requests and scoped cache records
   http: ^1.3.0
+  crypto: ^3.0.3
+  shared_preferences: ^2.3.3
 
   #Package & Device Info
-  package_info_plus: ^8.2.0
-  device_info_plus: ^11.2.2
+  package_info_plus: '>=8.2.0 <11.0.0'
+  device_info_plus: '>=11.2.2 <14.0.0'
 
   #Launch URL
   url_launcher: ^6.3.1
@@ -29,8 +30,9 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^4.0.0
+  flutter_lints: '>=4.0.0 <7.0.0'
 
+  shared_preferences_platform_interface: ^2.4.1
   build_runner: ^2.4.11
   #Json Operation
   json_serializable: ^6.8.0

@@ -4,10 +4,9 @@ import '../enums/app_platform.dart';
 import '../extensions/string_extension.dart';
 import '../results/data_result.dart';
 
+/// Resolves an app identifier for a device store.
 mixin BundleIdControllerMixin on BaseVersionComparator {
-  ///It returns platform specific app bundle id.
-  ///Don't forget AppGallery (Huawei) not uses bundle id for comparing.
-  ///You have to set huaweiId parameter if you want to compare app on AppGallery.
+  /// Uses the supplied ID or installed bundle ID. AppGallery requires [huaweiId].
   Future<DataResult<String>> getBundleByOptionalId({
     String? androidId,
     String? iosId,

@@ -1,47 +1,56 @@
-///Version Comparator info messages.
+/// Localizable comparison messages and action labels.
 abstract class ComparatorInfoMessage {
-  ///It is used to retrieve an error message when there is an issue with data retrieval.
+  /// Message for a failed GET request.
   String get getDataError => 'Get Data Error';
 
-  ///It is used to retrieve an error message when there is an issue with data sending.
+  /// Message for a successful GET request.
   String get getDataSuccess => 'Get Data Success';
 
-  ///It is used to retrieve an success message when data retrieval is success.
+  /// Message for a failed submission.
   String get sendDataError => 'Send Data Error';
 
-  ///It is used to retrieve an success message when data sending is success.
+  /// Message for a successful submission.
   String get sendDataSuccess => 'Send Data Success';
 
-  ///It is used to retrieve an error message when unexpected error happens.
+  /// Fallback for an unexpected error.
   String get unExpectedError => 'Unexpected Error';
 
-  ///Version update AlertDialog title text.
+  /// Title for an optional update.
   String get versionDialogTitle => 'Update Available';
 
-  ///Required update AlertDialog title text.
+  /// Title for a required update.
   String get requiredVersionDialogTitle => 'Update Required';
 
-  ///Cancel dialog action
+  /// Label for dismissing an optional update.
   String get versionDialogCancelAction => 'Cancel';
 
-  ///Update version dialog action
+  /// Label for opening the store.
   String get versionDialogUpdateAction => 'Update Now!';
 
-  ///New version is available message text.
+  /// Describes the optional release and asks whether to update.
   String versionDialogContent(String oldVersion, String latestVersion) =>
       'App version ($oldVersion) out of date. New version is available ($latestVersion). Would you like to update?';
 
-  ///Required version message text.
+  /// Explains why an update is required.
   String requiredVersionDialogContent(
           String oldVersion, String latestVersion) =>
       'App version ($oldVersion) out of date. Please update app to latest version ($latestVersion).';
 
-  ///When checks app version this message will display
+  /// Label displayed during a lookup.
   String get checkVersionLoadingMessage => 'App version checking...';
 
-  ///If any error occur dialog title will be display with this text.
+  /// Title for a failed lookup.
   String get checkVersionErrorDialogTitle => 'Error';
 
-  ///OK action text
+  /// Label for acknowledging a lookup error.
   String get checkVersionOkAction => 'OK';
+}
+
+/// Optional update actions for apps that customize [ComparatorInfoMessage].
+mixin VersionPolicyInfoMessage on ComparatorInfoMessage {
+  /// Label for postponing the current release.
+  String get versionDialogRemindLaterAction => 'Remind me later';
+
+  /// Label for skipping the current release.
+  String get versionDialogSkipAction => 'Skip this version';
 }

@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../models/version_response_model.dart';
 import '../../utils/constants/constants.dart';
+import '../../utils/extensions/update_actions_extension.dart';
 import '../abstracts/version_dialog_service.dart';
 
+/// Material update dialogs with configurable content and dismissal.
 class VersionDialogManager extends VersionDialogService {
   @override
   Future<T?> showCustomVersionDialog<T>({
@@ -55,19 +57,21 @@ class VersionDialogManager extends VersionDialogService {
       context: context,
       barrierDismissible: !isUpdateRequired,
       builder: (_) {
-        return AlertDialog(
+        final AlertDialog dialog = AlertDialog(
           title: title ?? _buildTitle(isUpdateRequired),
           content: content ?? _buildContent(isUpdateRequired, versionModel),
           actions: actions ??
-              _buildActions<T>(
-                context: context,
-                versionModel: versionModel,
+              updateActions<T>(
+                data: versionModel,
                 isUpdateRequired: isUpdateRequired,
                 isCancelActionVisible: isCancelActionVisible,
-                onAfterPopDialog: onAfterPopDialog,
-                popResult: popResult,
+                afterPop: onAfterPopDialog,
+                result: popResult,
               ),
         );
+        return isUpdateRequired
+            ? PopScope(canPop: false, child: dialog)
+            : dialog;
       },
     );
   }
@@ -87,68 +91,5 @@ class VersionDialogManager extends VersionDialogService {
           : kInfoMessage.versionDialogContent(
               versionModel.localVersion, versionModel.storeVersion),
     );
-  }
-
-  List<Widget> _buildActions<T>({
-    required BuildContext context,
-    required VersionResponseModel versionModel,
-    required bool isUpdateRequired,
-    required bool isCancelActionVisible,
-    VoidCallback? onAfterPopDialog,
-    T? popResult,
-  }) {
-    return [
-      if (!isUpdateRequired && isCancelActionVisible)
-        _buildCancelButton<T>(context, onAfterPopDialog, popResult),
-      _buildUpdateButton<T>(
-          context, versionModel, onAfterPopDialog, isUpdateRequired, popResult),
-    ];
-  }
-
-  Widget _buildCancelButton<T>(
-      BuildContext context, VoidCallback? onAfterPopDialog, T? popResult) {
-    return TextButton(
-      onPressed: () => _onCancelTap<T>(context, onAfterPopDialog, popResult),
-      child: Text(kInfoMessage.versionDialogCancelAction),
-    );
-  }
-
-  Widget _buildUpdateButton<T>(
-    BuildContext context,
-    VersionResponseModel versionModel,
-    VoidCallback? onAfterPopDialog,
-    bool isUpdateRequired,
-    T? popResult,
-  ) {
-    return TextButton(
-      child: Text(kInfoMessage.versionDialogUpdateAction),
-      onPressed: () async => await _onUpdateTap<T>(
-        context: context,
-        updateLink: versionModel.updateLink,
-        isUpdateRequired: isUpdateRequired,
-        popResult: popResult,
-        onAfterPopDialog: onAfterPopDialog,
-      ),
-    );
-  }
-
-  Future<void> _onUpdateTap<T>({
-    required BuildContext context,
-    required String updateLink,
-    required bool isUpdateRequired,
-    VoidCallback? onAfterPopDialog,
-    T? popResult,
-  }) async {
-    await launchStoreLink(updateLink);
-    if (context.mounted && !isUpdateRequired) {
-      Navigator.of(context).pop<T>(popResult);
-      onAfterPopDialog?.call();
-    }
-  }
-
-  void _onCancelTap<T>(
-      BuildContext context, VoidCallback? onAfterPopDialog, T? popResult) {
-    Navigator.of(context).pop<T>(popResult);
-    onAfterPopDialog?.call();
   }
 }

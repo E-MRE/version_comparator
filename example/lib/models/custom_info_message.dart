@@ -1,49 +1,14 @@
 import 'package:version_comparator/version_comparator.dart';
 
-class CustomInfoMessage implements ComparatorInfoMessage {
+class CustomInfoMessage extends ComparatorInfoMessage {
   @override
-  String get checkVersionErrorDialogTitle => '';
-
-  @override
-  String get checkVersionLoadingMessage => '';
-
-  @override
-  String get checkVersionOkAction => '';
-
-  @override
-  String get getDataError => '';
-
-  @override
-  String get getDataSuccess => '';
-
-  @override
-  String requiredVersionDialogContent(String oldVersion, String latestVersion) {
-    return '';
-  }
-
-  @override
-  String get requiredVersionDialogTitle => '';
-
-  @override
-  String get sendDataError => '';
-
-  @override
-  String get sendDataSuccess => '';
-
-  @override
-  String get unExpectedError => '';
-
-  @override
-  String get versionDialogCancelAction => '';
+  String get versionDialogTitle => 'New version available';
 
   @override
   String versionDialogContent(String oldVersion, String latestVersion) {
-    return '';
+    return 'Update from $oldVersion to $latestVersion?';
   }
 
   @override
-  String get versionDialogTitle => '';
-
-  @override
-  String get versionDialogUpdateAction => '';
+  String get versionDialogUpdateAction => 'Update';
 }

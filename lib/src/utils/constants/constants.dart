@@ -24,6 +24,16 @@ ComparatorErrorMessage get kErrorMessage =>
     AppConstants.comparatorErrorMessage ??
     DefaultComparatorErrorMessage.instance;
 
+VersionPolicyInfoMessage get kPolicyInfoMessage => switch (kInfoMessage) {
+      final VersionPolicyInfoMessage messages => messages,
+      _ => DefaultComparatorInfoMessage.instance,
+    };
+
+VersionPolicyErrorMessage get kPolicyErrorMessage => switch (kErrorMessage) {
+      final VersionPolicyErrorMessage messages => messages,
+      _ => DefaultComparatorErrorMessage.instance,
+    };
+
 class AppConstants {
   static ComparatorInfoMessage? comparatorInfoMessage;
   static ComparatorErrorMessage? comparatorErrorMessage;
