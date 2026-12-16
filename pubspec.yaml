@@ -1,8 +1,8 @@
 name: version_comparator
 description: Compare Flutter app versions with Google Play, the App Store, AppGallery or a custom API. Show required or optional updates, reminders and skips.
-repository: https://github.com/E-MRE/version_comparator/
-issue_tracker: https://github.com/E-MRE/version_comparator/issues?q=is%3Aopen 
-version: 1.0.23
+repository: https://github.com/E-MRE/version_comparator
+issue_tracker: https://github.com/E-MRE/version_comparator/issues?q=is%3Aopen
+version: 2.0.0
 
 environment:
   sdk: '>=3.4.1 <4.0.0'
@@ -22,6 +22,7 @@ dependencies:
 
   #Package & Device Info
   package_info_plus: '>=8.2.0 <11.0.0'
+  package_info_plus_platform_interface: '>=3.1.0 <5.0.0'
   device_info_plus: '>=11.2.2 <14.0.0'
 
   #Launch URL

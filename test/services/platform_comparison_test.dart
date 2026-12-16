@@ -6,18 +6,51 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:package_info_plus_platform_interface/package_info_data.dart';
+import 'package:package_info_plus_platform_interface/package_info_platform_interface.dart';
 import 'package:version_comparator/src/utils/constants/constants.dart';
 import 'package:version_comparator/version_comparator.dart';
+
+class _FakePackageInfoPlatform extends PackageInfoPlatform {
+  _FakePackageInfoPlatform(this.data);
+  final PackageInfoData data;
+
+  @override
+  Future<PackageInfoData> getAll({String? baseUrl}) async => data;
+}
+
+void _mockPackageInfo({
+  required String appName,
+  required String packageName,
+  required String version,
+  required String buildNumber,
+}) {
+  PackageInfo.setMockInitialValues(
+    appName: appName,
+    packageName: packageName,
+    version: version,
+    buildNumber: buildNumber,
+    buildSignature: '',
+  );
+  PackageInfoPlatform.instance = _FakePackageInfoPlatform(
+    PackageInfoData(
+      appName: appName,
+      packageName: packageName,
+      version: version,
+      buildNumber: buildNumber,
+      buildSignature: '',
+    ),
+  );
+}
 
 void main() {
   final comparator = VersionComparator.instance;
   setUp(() {
-    PackageInfo.setMockInitialValues(
+    _mockPackageInfo(
       appName: '',
       packageName: '',
       version: '',
       buildNumber: '',
-      buildSignature: '',
     );
   });
 
@@ -44,12 +77,11 @@ void main() {
     expect(missing.isNotSuccess, isTrue);
     expect(missing.message, kErrorMessage.bundleIdAndCustomIdNotValid);
 
-    PackageInfo.setMockInitialValues(
+    _mockPackageInfo(
       appName: 'Demo',
       packageName: 'org.example.demo',
       version: '1.0.0',
       buildNumber: '1',
-      buildSignature: '',
     );
     for (final platform in [AppPlatform.android, AppPlatform.ios]) {
       final result = await comparator.getBundleByOptionalId(platform: platform);
