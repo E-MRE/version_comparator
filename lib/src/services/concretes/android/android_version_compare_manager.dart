@@ -14,13 +14,15 @@ class AndroidVersionCompareManager extends StoreVersionCompareService {
     super.customLocalVersion,
     required this.dataService,
     required this.versionConvertService,
+    String? countryCode,
     required String bundleId,
-  }) : store = AndroidStoreModel(bundleId);
+  }) : store = AndroidStoreModel(bundleId, countryCode: countryCode);
 
   AndroidVersionCompareManager.httpService({
     VersionConvertService? versionConvertService,
+    String? countryCode,
     required String bundleId,
-  })  : store = AndroidStoreModel(bundleId),
+  })  : store = AndroidStoreModel(bundleId, countryCode: countryCode),
         dataService = HttpRemoteDataManager(),
         versionConvertService =
             versionConvertService ?? AndroidVersionConvertManager();

@@ -1,5 +1,6 @@
 import '../utils/mixins/version_compare_mixin.dart';
 
+/// A snapshot of a local version and an available store release.
 class VersionResponseModel with VersionCompareMixin {
   /// The current version of the app.
   final String localVersion;
@@ -15,12 +16,14 @@ class VersionResponseModel with VersionCompareMixin {
   bool get isAppVersionOld => isCurrentVersionOld(
       currentVersion: localVersion, storeVersion: storeVersion);
 
+  /// Pairs a store release with the version used for this comparison.
   VersionResponseModel({
     required this.localVersion,
     required this.storeVersion,
     required this.updateLink,
   });
 
+  /// Returns the legacy map with values as keys. Duplicate values share a key.
   Map<String, dynamic> toJson() {
     return {
       localVersion.toString(): localVersion,

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="512" height="512" role="img" aria-labelledby="title">
+  <title id="title">Version Comparator</title>
+  <defs>
+    <linearGradient id="ink" x2=".8" y2="1">
+      <stop stop-color="#192f48"/>
+      <stop offset="1" stop-color="#0b1529"/>
+    </linearGradient>
+    <linearGradient id="rise" x1=".25" y1="1" x2=".75" y2="0">
+      <stop stop-color="#12b9bc"/>
+      <stop offset="1" stop-color="#72f8d2"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="126" height="126" rx="32" fill="url(#ink)" stroke="#34495e" stroke-width="2"/>
+  <path fill="#eff7ff" d="M13 39h23l31 57-13 8q-4 0-6-4Z"/>
+  <path fill="url(#rise)" d="M52 104 82 45l-13-7 37-13 10 38-14-7-23 44q-2 4-7 4Z"/>
+</svg>

@@ -1,4 +1,4 @@
-///Version Comparator error messages.
+/// Localizable errors for metadata, store requests and update links.
 abstract class ComparatorErrorMessage {
   /// 'App isn\'t found in the store. Please check your bundle and try again.'
   String get appNotFound =>

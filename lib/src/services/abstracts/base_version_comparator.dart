@@ -2,7 +2,7 @@ import '../../../version_comparator.dart';
 import '../../utils/constants/constants.dart';
 import '../../utils/mixins/package_info_mixin.dart';
 
-/// Shared configuration and custom endpoint comparisons.
+/// Common entry points for device detection, store checks and dialogs.
 abstract class BaseVersionComparator
     with PlatformDeciderMixin, PackageInfoMixin, VersionDialogMixin {
   VersionCompareService? _versionComparator;
@@ -16,12 +16,12 @@ abstract class BaseVersionComparator
     _versionComparator = service;
   }
 
-  ///It sets custom info messages to the package. You can use for handle the package info messages.
+  /// Replaces shared labels for dialogs, actions and progress indicators.
   void setInfoMessages(ComparatorInfoMessage infoMessage) {
     AppConstants.setInfoMessage(infoMessage);
   }
 
-  ///It sets custom error messages to the package. You can use for handle the package error messages.
+  /// Replaces shared store and comparison error messages.
   void setErrorMessages(ComparatorErrorMessage errorMessage) {
     AppConstants.setErrorMessage(errorMessage);
   }
@@ -67,15 +67,11 @@ abstract class BaseVersionComparator
     );
   }
 
-  /// Custom compares the local version of the app with the remote version.
+  /// Compares [localVersion] with a release parsed from [store].
   ///
-  /// [localVersion] The current version of the app.
-  /// [dataService] An optional RemoteDataService instance used to fetch remote data.
-  /// [store] A BaseStoreModel instance used to store the response data.
-  /// [customUpdateLink] An optional function that can be used to customize the update link in the response.
-  /// [onConvertVersion] A required function that is used to convert the response body into a version string.
-  ///
-  /// Returns a `DataResult<VersionResponseModel>` with the comparison result.
+  /// [onConvertVersion] extracts a version from the response body. Return null
+  /// if no version can be extracted. If [customUpdateLink] is omitted or returns
+  /// null, the request URL becomes the update link.
   Future<DataResult<VersionResponseModel>> customCompare({
     ///Local version info of app. Etc: '1.2.3'
     required String localVersion,

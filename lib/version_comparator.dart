@@ -1,3 +1,6 @@
+/// Store and custom release checks, optional update policies and Flutter views.
+library;
+
 import 'src/models/index.dart';
 import 'src/services/index.dart';
 import 'src/utils/constants/constants.dart';
@@ -55,7 +58,38 @@ class VersionComparator extends BaseVersionComparator
     );
   }
 
+  /// Checks a custom endpoint. Caching is opt-in and disabled for requests
+  /// with custom headers. Use a distinct policy scope for each response format.
+  @override
+  Future<DataResult<VersionResponseModel>> customCompare({
+    required String localVersion,
+    required BaseStoreModel store,
+    required String? Function(String responseBody) onConvertVersion,
+    RemoteDataService? dataService,
+    String? Function(String responseBody)? customUpdateLink,
+    Map<String, String>? customHeader,
+    VersionPolicy? policy,
+    bool forceRefresh = false,
+  }) {
+    Future<DataResult<VersionResponseModel>> fetch() => super.customCompare(
+        localVersion: localVersion,
+        store: store,
+        onConvertVersion: onConvertVersion,
+        dataService: dataService,
+        customUpdateLink: customUpdateLink,
+        customHeader: customHeader);
+    if (policy == null || customHeader != null) return fetch();
+    return policy.check(
+        store: store,
+        localVersion: localVersion,
+        fetch: fetch,
+        forceRefresh: forceRefresh);
+  }
+
   /// Checks Google Play, the App Store or AppGallery for the current device.
+  /// [countryCode] selects the Play or Apple storefront using two letters.
+  /// AppGallery keeps its default region. Pass [forceRefresh] to bypass the
+  /// cache in [policy] and refresh it after a successful lookup.
   /// Supply [huaweiId] for Huawei devices. Use [customCompare] on web and desktop.
   @override
   Future<DataResult<VersionResponseModel>> versionCompare({
@@ -64,6 +98,9 @@ class VersionComparator extends BaseVersionComparator
     String? iosId,
     String? huaweiId,
     String? customLocalVersion,
+    String? countryCode,
+    VersionPolicy? policy,
+    bool forceRefresh = false,
   }) async {
     final platform = await getPlatform();
     final serviceFactory = VersionCompareServiceFactory(platform: platform);
@@ -82,12 +119,27 @@ class VersionComparator extends BaseVersionComparator
       return DataResult.error(message: bundleResult.message);
     }
 
+    var local = customLocalVersion;
+    if (policy?.cacheDuration != null && local == null) {
+      final installed = await getCurrentAppVersion();
+      if (installed.isNotSuccess || installed.data == null) {
+        return DataResult.error(message: installed.message);
+      }
+      local = installed.data;
+    }
     final service = serviceFactory.getCompareService(
       dataService: dataService ?? HttpRemoteDataManager(),
       bundleId: bundleResult.data ?? kEmpty,
-      customLocalVersion: customLocalVersion,
+      customLocalVersion: local,
+      countryCode: countryCode,
     );
     setVersionComparator(service);
-    return service.getVersion();
+    if (policy == null || local == null) return service.getVersion();
+    return policy.check(
+        store: service.store,
+        source: platform.name,
+        localVersion: local,
+        fetch: service.getVersion,
+        forceRefresh: forceRefresh);
   }
 }

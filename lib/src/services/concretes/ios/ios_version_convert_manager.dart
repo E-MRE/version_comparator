@@ -3,6 +3,7 @@ import '../../../utils/constants/constants.dart';
 import '../../../utils/results/data_result.dart';
 import '../../abstracts/version_convert_service.dart';
 
+/// Extracts the release version from a App Store response.
 class IosVersionConvertManager
     extends VersionConvertService<IosVersionEntityModel> {
   @override

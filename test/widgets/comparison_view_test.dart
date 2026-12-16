@@ -2,7 +2,19 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:version_comparator/src/utils/constants/constants.dart';
 import 'package:version_comparator/version_comparator.dart';
+
+class _StoreDialog extends VersionDialogManager {
+  final links = <String>[];
+  final launch = Completer<Result>();
+
+  @override
+  Future<Result> launchStoreLink(String storeLink) {
+    links.add(storeLink);
+    return launch.future;
+  }
+}
 
 void main() {
   const child = Text('App');
@@ -10,6 +22,79 @@ void main() {
       localVersion: '1.0.0',
       storeVersion: '1.1.0',
       updateLink: 'https://example.org');
+
+  testWidgets('A missing response shows the error page and reports it once',
+      (tester) async {
+    final errors = <String>[];
+    await tester.pumpWidget(MaterialApp(
+      home: CustomVersionComparatorView.widget(
+        onVersionCompareCallback: () async => DataResult.success(data: null),
+        errorPageBuilder: (_, message) => Text(message),
+        outOfDateVersionPageBuilder: (_, message, data) => const Text('Update'),
+        onCompareError: errors.add,
+        child: child,
+      ),
+    ));
+    await tester.pumpAndSettle();
+    expect(errors, [kErrorMessage.versionResponseNull]);
+    expect(find.text(errors.single), findsOneWidget);
+    expect(find.text('App'), findsNothing);
+    expect(find.byType(AlertDialog), findsNothing);
+  });
+
+  testWidgets('Required updates resist barrier taps and system back',
+      (tester) async {
+    final dialog = _StoreDialog();
+    await tester.pumpWidget(MaterialApp(
+      home: CustomVersionComparatorView.alertDialog(
+        onVersionCompareCallback: () async => DataResult.success(data: update),
+        versionDialogService: dialog,
+        isUpdateRequired: true,
+        child: child,
+      ),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text(kInfoMessage.requiredVersionDialogTitle), findsOneWidget);
+    expect(find.text(kInfoMessage.versionDialogCancelAction), findsNothing);
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(kInfoMessage.versionDialogUpdateAction));
+    dialog.launch.complete(Result.success());
+    await tester.pumpAndSettle();
+    expect(dialog.links, [update.updateLink]);
+    expect(find.byType(AlertDialog), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsOneWidget);
+  });
+
+  for (final cancel in [true, false]) {
+    testWidgets('Optional update returns its result once (cancel = $cancel)',
+        (tester) async {
+      final dialog = _StoreDialog();
+      final results = <String?>[];
+      await tester.pumpWidget(MaterialApp(
+        home: CustomVersionComparatorView<String>.alertDialog(
+          onVersionCompareCallback: () async =>
+              DataResult.success(data: update),
+          versionDialogService: dialog,
+          popVersionDialogResult: 'closed',
+          onAfterPopDialog: results.add,
+          child: child,
+        ),
+      ));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(cancel
+          ? kInfoMessage.versionDialogCancelAction
+          : kInfoMessage.versionDialogUpdateAction));
+      if (!cancel) dialog.launch.complete(Result.success());
+      await tester.pumpAndSettle();
+      expect(dialog.links, cancel ? isEmpty : equals([update.updateLink]));
+      expect(results, ['closed']);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.text('App'), findsOneWidget);
+    });
+  }
 
   testWidgets('A failed check calls the error callback once', (tester) async {
     final errors = <String>[];

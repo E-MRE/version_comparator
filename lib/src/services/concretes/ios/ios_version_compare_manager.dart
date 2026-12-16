@@ -13,13 +13,16 @@ class IosVersionCompareManager extends StoreVersionCompareService {
   IosVersionCompareManager(
       {super.customLocalVersion,
       required this.dataService,
+      String? countryCode,
       required String bundleId})
       : versionConvertService = IosVersionConvertManager(),
-        store = IosStoreModel(bundleId);
+        store = IosStoreModel(bundleId, countryCode: countryCode);
 
   IosVersionCompareManager.httpService(
-      {VersionConvertService? versionConvertService, required String bundleId})
-      : store = IosStoreModel(bundleId),
+      {VersionConvertService? versionConvertService,
+      String? countryCode,
+      required String bundleId})
+      : store = IosStoreModel(bundleId, countryCode: countryCode),
         dataService = HttpRemoteDataManager(),
         versionConvertService =
             versionConvertService ?? IosVersionConvertManager();

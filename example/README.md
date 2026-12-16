@@ -1,16 +1,16 @@
-# example
+# Version Comparator example
 
-A new Flutter project.
+Run the example with Flutter 3.41 or newer and Dart 3.11 or newer.
 
-## Getting Started
+```sh
+cd example
+flutter pub get
+flutter run
+```
 
-This project is a starting point for a Flutter application.
+- **Check with saved choices** compares two local versions. Choose a reminder or skip, then check again to see the saved decision. The preview works offline.
+- **Show Alert Dialog** opens the standard prompt immediately. The Update button opens the public Focus listing.
+- **Compare App Version** queries the Turkish App Store for Focus using a custom endpoint and a sample installed version. Successful lookups are cached for six hours. This check requires network access and may be restricted by browser CORS.
+- **Reset choices and cache** clears the two demo records.
 
-A few resources to get you started if this is your first Flutter project:
-
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+See [main.dart](lib/main.dart) for policy setup and [the widget tests](test/widget_test.dart) for an in-memory example.

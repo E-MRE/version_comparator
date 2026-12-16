@@ -10,9 +10,7 @@ class MyVersionResponseModel extends EntityModel<MyVersionResponseModel> {
 
   MyVersionResponseModel({required this.jsonData, required this.responseBody});
 
-  MyVersionResponseModel.empty()
-      : jsonData = {},
-        responseBody = '';
+  MyVersionResponseModel.empty() : jsonData = {}, responseBody = '';
 
   factory MyVersionResponseModel.fromResponse(String body) {
     try {

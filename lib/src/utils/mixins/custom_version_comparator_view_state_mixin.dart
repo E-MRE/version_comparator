@@ -30,7 +30,20 @@ mixin _CustomVersionComparatorViewStateMixin<TResult>
       }
       if (mounted) widget.onCompareError?.call(validation.message);
     } else if (data.isAppVersionOld) {
-      final message = _getOutOfDateMessage(data);
+      final policy = widget.policy;
+      var requiredUpdate = widget.isUpdateRequired;
+      if (policy != null) {
+        final decision = await policy.evaluate(data,
+            manual: widget.manual, isUpdateRequired: requiredUpdate);
+        if (!mounted) return;
+        if (decision == UpdateDecision.skipped ||
+            decision == UpdateDecision.deferred) {
+          _setState(VersionComparatorSuppressedState(data, decision));
+          return;
+        }
+        requiredUpdate = decision == UpdateDecision.required;
+      }
+      final message = _getOutOfDateMessage(data, requiredUpdate);
       _setState(VersionComparatorErrorState(
         message: message,
         data: data,
@@ -38,7 +51,7 @@ mixin _CustomVersionComparatorViewStateMixin<TResult>
       ));
       widget.onOutOfDateVersionError?.call(message, data);
       if (widget.outOfDateVersionPageBuilder == null) {
-        await _showOldVersionAlert(message, data);
+        await _showOldVersionAlert(message, data, requiredUpdate);
       }
     } else {
       widget.onCompareSuccess?.call(data);
@@ -68,16 +81,29 @@ mixin _CustomVersionComparatorViewStateMixin<TResult>
   }
 
   Future<void> _showOldVersionAlert(
-      String message, VersionResponseModel data) async {
+      String message, VersionResponseModel data, bool requiredUpdate) async {
     if (!mounted) return;
     final service = widget.dialogService;
     if (service == null) return;
+    final policy = widget.policy;
+    final customActions = !requiredUpdate &&
+        policy != null &&
+        (policy.allowSkipVersion || policy.remindLaterDuration != null);
     final alertResult = await service.showVersionDialog<TResult>(
       context: context,
       versionModel: data,
       content: widget.outOfDateVersionDialogContentBuilder
           ?.call(context, message, data),
-      isUpdateRequired: widget.isUpdateRequired,
+      isUpdateRequired: requiredUpdate,
+      actions: customActions
+          ? updateActions<TResult>(
+              service: service,
+              data: data,
+              isUpdateRequired: requiredUpdate,
+              isCancelActionVisible: widget.isCancelActionVisible,
+              policy: policy,
+              result: widget.popVersionDialogResult)
+          : null,
       isCancelActionVisible: widget.isCancelActionVisible,
       popResult: widget.popVersionDialogResult,
     );
@@ -93,8 +119,9 @@ mixin _CustomVersionComparatorViewStateMixin<TResult>
     widget.onStateChanged?.call(state);
   }
 
-  String _getOutOfDateMessage(VersionResponseModel versionModel) =>
-      widget.isUpdateRequired
+  String _getOutOfDateMessage(
+          VersionResponseModel versionModel, bool requiredUpdate) =>
+      requiredUpdate
           ? kInfoMessage.requiredVersionDialogContent(
               versionModel.localVersion, versionModel.storeVersion)
           : kInfoMessage.versionDialogContent(

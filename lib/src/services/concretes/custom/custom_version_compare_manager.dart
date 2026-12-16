@@ -5,7 +5,9 @@ import '../../abstracts/remote_data_service.dart';
 import '../../abstracts/version_compare_service.dart';
 import '../http_remote_data_manager.dart';
 
+/// Checks a custom endpoint using the supplied version and link parsers.
 class CustomVersionCompareManager extends VersionCompareByQueryService {
+  /// Checks a custom store using the provided transport.
   CustomVersionCompareManager({
     required this.dataService,
     required this.localVersion,
@@ -14,6 +16,7 @@ class CustomVersionCompareManager extends VersionCompareByQueryService {
     this.customUpdateLink,
   });
 
+  /// Checks a custom store using the default HTTP transport.
   CustomVersionCompareManager.httpService({
     required this.localVersion,
     required this.onConvertVersion,
@@ -27,8 +30,13 @@ class CustomVersionCompareManager extends VersionCompareByQueryService {
   @override
   final RemoteDataService dataService;
 
+  /// Version to compare against the remote release.
   final String localVersion;
+
+  /// Extracts the store version from a successful response.
   final String? Function(String responseBody) onConvertVersion;
+
+  /// Extracts a public update URL when the lookup URL is unsuitable.
   final String? Function(String responseBody)? customUpdateLink;
 
   @override

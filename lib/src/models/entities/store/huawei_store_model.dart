@@ -1,6 +1,7 @@
 import '../../../utils/constants/endpoint_constants.dart';
 import 'base_store_model.dart';
 
+/// AppGallery endpoint and application identifier.
 class HuaweiStoreModel extends BaseStoreModel {
   @override
   final String storeUrl;
@@ -9,11 +10,13 @@ class HuaweiStoreModel extends BaseStoreModel {
   @override
   final String versionQuery;
 
+  /// Uses an explicit endpoint and pre-encoded query.
   HuaweiStoreModel.custom(
       {required this.storeUrl,
       required this.appId,
       required this.versionQuery});
 
+  /// Builds the default AppGallery query.
   HuaweiStoreModel(this.appId)
       : versionQuery = 'method=internal.getTabDetail&uri=app%7C$appId',
         storeUrl = EndpointConstants.huaweiVersionControlUrl;

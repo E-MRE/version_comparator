@@ -18,6 +18,7 @@ class VersionCompareServiceFactory {
     required RemoteDataService dataService,
     required String bundleId,
     String? customLocalVersion,
+    String? countryCode,
   }) {
     switch (platform) {
       case AppPlatform.android:
@@ -25,6 +26,7 @@ class VersionCompareServiceFactory {
           versionConvertService: AndroidVersionConvertManager(),
           customLocalVersion: customLocalVersion,
           dataService: dataService,
+          countryCode: countryCode,
           bundleId: bundleId,
         );
 
@@ -32,6 +34,7 @@ class VersionCompareServiceFactory {
         return IosVersionCompareManager(
             customLocalVersion: customLocalVersion,
             dataService: dataService,
+            countryCode: countryCode,
             bundleId: bundleId);
 
       case AppPlatform.huawei:

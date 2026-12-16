@@ -4,6 +4,7 @@ import '../../../utils/helpers/regexp_helper.dart';
 import '../../../utils/results/data_result.dart';
 import '../../abstracts/version_convert_service.dart';
 
+/// Extracts the release version from a Google Play response.
 class AndroidVersionConvertManager
     extends VersionConvertService<EmptyEntityModel> {
   @override

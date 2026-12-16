@@ -1,6 +1,7 @@
 import '../constants/constants.dart';
 import '../helpers/regexp_helper.dart';
 
+/// Orders numeric versions and their prerelease identifiers.
 mixin VersionCompareMixin {
   /// Returns true only when both versions are recognized and the store is newer.
   ///

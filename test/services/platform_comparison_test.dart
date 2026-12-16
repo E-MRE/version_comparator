@@ -21,6 +21,46 @@ void main() {
     );
   });
 
+  test('Each store selects its own explicit ID without package metadata',
+      () async {
+    for (final entry in {
+      AppPlatform.android: 'org.example.android',
+      AppPlatform.ios: 'org.example.ios',
+      AppPlatform.huawei: 'C123',
+    }.entries) {
+      final result = await comparator.getBundleByOptionalId(
+        platform: entry.key,
+        androidId: 'org.example.android',
+        iosId: 'org.example.ios',
+        huaweiId: 'C123',
+      );
+      expect(result.data, entry.value);
+    }
+  });
+
+  test('Missing IDs use package metadata except on AppGallery', () async {
+    final missing =
+        await comparator.getBundleByOptionalId(platform: AppPlatform.android);
+    expect(missing.isNotSuccess, isTrue);
+    expect(missing.message, kErrorMessage.bundleIdAndCustomIdNotValid);
+
+    PackageInfo.setMockInitialValues(
+      appName: 'Demo',
+      packageName: 'org.example.demo',
+      version: '1.0.0',
+      buildNumber: '1',
+      buildSignature: '',
+    );
+    for (final platform in [AppPlatform.android, AppPlatform.ios]) {
+      final result = await comparator.getBundleByOptionalId(platform: platform);
+      expect(result.data, 'org.example.demo');
+    }
+    final huawei = await comparator.getBundleByOptionalId(
+        platform: AppPlatform.huawei, huaweiId: '');
+    expect(huawei.isNotSuccess, isTrue);
+    expect(huawei.message, kErrorMessage.huaweiAppIdNullOrEmpty);
+  });
+
   test(
       'Automatic comparison reports unsupported platforms before reading metadata',
       () async {

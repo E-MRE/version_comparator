@@ -1,17 +1,22 @@
 import 'entity_model.dart';
 
+/// Wraps a raw body for parsers that do not need a typed JSON model.
 class EmptyEntityModel extends EntityModel<EmptyEntityModel> {
   @override
   final String responseBody;
 
+  /// Fields retained for serialization.
   final Map<String, dynamic> jsonData;
 
+  /// Retains the original response and its decoded data.
   EmptyEntityModel({required this.jsonData, required this.responseBody});
 
+  /// Creates a placeholder with no response data.
   EmptyEntityModel.empty()
       : jsonData = {},
         responseBody = '';
 
+  /// Stores the response verbatim under the data key.
   factory EmptyEntityModel.fromResponse(String body) {
     return EmptyEntityModel(jsonData: {'data': body}, responseBody: body);
   }

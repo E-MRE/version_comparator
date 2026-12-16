@@ -3,7 +3,9 @@ import 'package:version_comparator/src/utils/constants/constants.dart';
 
 import '../results/data_result.dart';
 
+/// Reads metadata from the installed application.
 mixin PackageInfoMixin {
+  /// Reads the installed version string without its build number.
   Future<DataResult<String>> getCurrentAppVersion() async {
     try {
       final info = await PackageInfo.fromPlatform();
@@ -15,6 +17,7 @@ mixin PackageInfoMixin {
     }
   }
 
+  /// Reads the package name or bundle identifier.
   Future<DataResult<String>> getBundleId() async {
     try {
       final info = await PackageInfo.fromPlatform();

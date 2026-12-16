@@ -1,10 +1,15 @@
 import '../../version_comparator.dart';
 import '../utils/constants/constants.dart';
 
+/// Selects the device store when mounted. Manual checks bypass cache and prompt suppression.
 class AppVersionComparatorView<TResult>
     extends CustomVersionComparatorView<TResult> {
+  /// Checks for updates and uses page builders before falling back to dialogs.
   AppVersionComparatorView({
     super.key,
+    super.policy,
+    super.manual,
+    String? countryCode,
     required super.child,
     super.onStateChanged,
     String? androidId,
@@ -35,6 +40,9 @@ class AppVersionComparatorView<TResult>
   }) : super(
           onVersionCompareCallback: () =>
               VersionComparator.instance.versionCompare(
+            policy: policy,
+            forceRefresh: manual,
+            countryCode: countryCode,
             androidId: androidId,
             iosId: iosId,
             huaweiId: huaweiId,
@@ -43,8 +51,12 @@ class AppVersionComparatorView<TResult>
           ),
         );
 
+  /// Keeps the child visible while checking and uses dialogs for errors and updates.
   AppVersionComparatorView.alertDialog({
     super.key,
+    super.policy,
+    super.manual,
+    String? countryCode,
     required super.child,
     super.versionDialogService,
     super.onStateChanged,
@@ -72,6 +84,9 @@ class AppVersionComparatorView<TResult>
   }) : super.alertDialog(
           onVersionCompareCallback: () =>
               VersionComparator.instance.versionCompare(
+            policy: policy,
+            forceRefresh: manual,
+            countryCode: countryCode,
             androidId: androidId,
             iosId: iosId,
             huaweiId: huaweiId,
@@ -80,8 +95,12 @@ class AppVersionComparatorView<TResult>
           ),
         );
 
+  /// Replaces the child with a custom page for errors and updates.
   AppVersionComparatorView.widget({
     super.key,
+    super.policy,
+    super.manual,
+    String? countryCode,
     required super.errorPageBuilder,
     required super.outOfDateVersionPageBuilder,
     required super.child,
@@ -104,6 +123,9 @@ class AppVersionComparatorView<TResult>
   }) : super.widget(
           onVersionCompareCallback: () =>
               VersionComparator.instance.versionCompare(
+            policy: policy,
+            forceRefresh: manual,
+            countryCode: countryCode,
             androidId: androidId,
             iosId: iosId,
             huaweiId: huaweiId,

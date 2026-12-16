@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import '../utils/constants/constants.dart';
 import 'column_by_space.dart';
 
+/// Loading overlay displayed above the child during an update check.
 class CheckVersionProgressDialog extends StatelessWidget {
+  /// Creates an overlay with optional progress content and message.
   const CheckVersionProgressDialog({
     super.key,
     this.backgroundColor,
@@ -14,12 +16,22 @@ class CheckVersionProgressDialog extends StatelessWidget {
     this.spaceAroundChildren = kMediumSpace,
   });
 
+  /// Color covering the child during a lookup.
   final Color? backgroundColor;
+
+  /// Replaces the default progress indicator.
   final Widget? customLoading;
 
+  /// Overrides the default progress label.
   final String? loadingText;
+
+  /// Shows the loading label.
   final bool isTextVisible;
+
+  /// Side length of the progress indicator.
   final double loadingWidgetSize;
+
+  /// Vertical spacing between progress elements.
   final double spaceAroundChildren;
 
   @override

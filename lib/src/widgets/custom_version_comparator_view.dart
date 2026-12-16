@@ -3,14 +3,19 @@ import 'package:flutter/material.dart';
 import '../../version_comparator.dart';
 import '../utils/constants/constants.dart';
 import '../utils/mixins/version_result_validator_mixin.dart';
+import 'update_actions.dart';
 import 'version_result_error_dialog_content.dart';
 
 part '../utils/mixins/custom_version_comparator_view_state_mixin.dart';
 
+/// Runs a supplied comparison once when mounted. Pass the same policy to the callback for caching.
 class CustomVersionComparatorView<TResult>
     extends VersionComparatorView<TResult> {
+  /// Checks for updates and uses page builders before falling back to dialogs.
   CustomVersionComparatorView({
     super.key,
+    this.policy,
+    this.manual = false,
     required super.onVersionCompareCallback,
     required super.child,
     super.onStateChanged,
@@ -36,8 +41,11 @@ class CustomVersionComparatorView<TResult>
     super.loadingText,
   });
 
+  /// Keeps the child visible while checking and uses dialogs for errors and updates.
   CustomVersionComparatorView.alertDialog({
     super.key,
+    this.policy,
+    this.manual = false,
     required super.onVersionCompareCallback,
     required super.child,
     super.onStateChanged,
@@ -60,8 +68,11 @@ class CustomVersionComparatorView<TResult>
     super.loadingText,
   }) : super.alertDialog();
 
+  /// Replaces the child with a custom page for errors and updates.
   const CustomVersionComparatorView.widget({
     super.key,
+    this.policy,
+    this.manual = false,
     required super.errorPageBuilder,
     required super.onVersionCompareCallback,
     required super.outOfDateVersionPageBuilder,
@@ -78,6 +89,12 @@ class CustomVersionComparatorView<TResult>
     super.loadingWidget,
     super.loadingText,
   }) : super.widget();
+
+  /// Optional presentation rules. The callback owns fetching and caching.
+  final VersionPolicy? policy;
+
+  /// Shows skipped or deferred releases for a user-initiated check.
+  final bool manual;
 
   @override
   State<CustomVersionComparatorView<TResult>> createState() =>
