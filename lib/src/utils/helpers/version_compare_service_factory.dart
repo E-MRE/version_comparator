@@ -4,10 +4,10 @@ import 'package:version_comparator/src/services/concretes/ios/ios_version_compar
 import 'package:version_comparator/src/utils/constants/constants.dart';
 import 'package:version_comparator/version_comparator.dart';
 
-class VersionCompareServiceFactory {
+final class VersionCompareServiceFactory {
   final AppPlatform platform;
 
-  VersionCompareServiceFactory({required this.platform});
+  const VersionCompareServiceFactory({required this.platform});
 
   bool get isSupported => switch (platform) {
         AppPlatform.android || AppPlatform.ios || AppPlatform.huawei => true,
@@ -23,7 +23,7 @@ class VersionCompareServiceFactory {
     switch (platform) {
       case AppPlatform.android:
         return AndroidVersionCompareManager(
-          versionConvertService: AndroidVersionConvertManager(),
+          versionConvertService: const AndroidVersionConvertManager(),
           customLocalVersion: customLocalVersion,
           dataService: dataService,
           countryCode: countryCode,

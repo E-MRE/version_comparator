@@ -6,6 +6,9 @@ import '../../abstracts/version_convert_service.dart';
 /// Extracts the release version from a App Store response.
 class IosVersionConvertManager
     extends VersionConvertService<IosVersionEntityModel> {
+  /// Creates an App Store version converter.
+  const IosVersionConvertManager();
+
   @override
   DataResult<String> convert(IosVersionEntityModel entity) {
     if (entity.resultCount == 0 || (entity.results?.isEmpty ?? true)) {

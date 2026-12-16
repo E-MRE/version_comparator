@@ -1,9 +1,9 @@
 import 'service_parameter_model.dart';
 
-class GetDataServiceParameterModel extends ServiceParameterModel {
+final class GetDataServiceParameterModel extends ServiceParameterModel {
   final String? query;
 
-  GetDataServiceParameterModel({
+  const GetDataServiceParameterModel({
     required super.url,
     this.query,
     super.timeout,

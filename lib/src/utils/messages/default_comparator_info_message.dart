@@ -1,12 +1,9 @@
 import 'comparator_info_message.dart';
 
-class DefaultComparatorInfoMessage extends ComparatorInfoMessage
+final class DefaultComparatorInfoMessage extends ComparatorInfoMessage
     with VersionPolicyInfoMessage {
-  static DefaultComparatorInfoMessage? _instance;
-  static DefaultComparatorInfoMessage get instance {
-    _instance ??= DefaultComparatorInfoMessage._init();
-    return _instance!;
-  }
+  static const DefaultComparatorInfoMessage instance =
+      DefaultComparatorInfoMessage._init();
 
-  DefaultComparatorInfoMessage._init();
+  const DefaultComparatorInfoMessage._init();
 }

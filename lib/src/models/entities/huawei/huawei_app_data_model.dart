@@ -6,8 +6,9 @@ import '../entity_model.dart';
 part 'huawei_app_data_model.g.dart';
 
 @JsonSerializable()
-class HuaweiAppDataModel extends EntityModel<HuaweiAppDataModel> {
-  HuaweiAppDataModel({this.package, this.versionName, String? responseBody})
+final class HuaweiAppDataModel extends EntityModel<HuaweiAppDataModel> {
+  const HuaweiAppDataModel(
+      {this.package, this.versionName, String? responseBody})
       : responseBody = responseBody ?? kEmpty;
 
   final String? versionName;

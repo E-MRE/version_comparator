@@ -5,6 +5,9 @@ import '../../utils/mixins/launch_url_mixin.dart';
 
 /// Presents update prompts and opens store links. Implement this to replace the UI.
 abstract class VersionDialogService with LaunchUrlMixin {
+  /// Creates a version dialog service.
+  const VersionDialogService();
+
   /// Shows an update prompt and returns its route result.
   /// Use the supplied actions when present. Required updates must block dismissal.
   Future<T?> showVersionDialog<T>({

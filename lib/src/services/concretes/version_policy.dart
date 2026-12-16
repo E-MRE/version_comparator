@@ -14,7 +14,7 @@ import 'version_policy_records.dart';
 ///
 /// Use a distinct [scope] for each app, release channel and account.
 /// Storage failures leave checks usable and can be observed via [onStorageError].
-class VersionPolicy extends VersionPolicyService {
+final class VersionPolicy extends VersionPolicyService {
   /// Enables only the options supplied. Durations must be positive.
   VersionPolicy({
     required this.scope,

@@ -7,6 +7,9 @@ import '../abstracts/version_dialog_service.dart';
 
 /// Material update dialogs with configurable content and dismissal.
 class VersionDialogManager extends VersionDialogService {
+  /// Creates a Material version dialog manager.
+  const VersionDialogManager();
+
   @override
   Future<T?> showCustomVersionDialog<T>({
     required BuildContext context,

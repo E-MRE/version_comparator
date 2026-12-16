@@ -2,7 +2,7 @@ import '../../version_comparator.dart';
 import '../utils/constants/constants.dart';
 
 /// Selects the device store when mounted. Manual checks bypass cache and prompt suppression.
-class AppVersionComparatorView<TResult>
+final class AppVersionComparatorView<TResult>
     extends CustomVersionComparatorView<TResult> {
   /// Checks for updates and uses page builders before falling back to dialogs.
   AppVersionComparatorView({

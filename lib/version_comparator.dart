@@ -16,10 +16,10 @@ export 'src/widgets/index.dart';
 
 /// Checks the device's store with [versionCompare] or a supplied endpoint
 /// with [customCompare]. Neither method displays a dialog.
-class VersionComparator extends BaseVersionComparator
+final class VersionComparator extends BaseVersionComparator
     with BundleIdControllerMixin {
   static VersionComparator _instance = VersionComparator._init(
-    dialogService: VersionDialogManager(),
+    dialogService: const VersionDialogManager(),
   );
 
   /// The shared comparator, including the configured dialog service.
@@ -130,7 +130,7 @@ class VersionComparator extends BaseVersionComparator
       local = installed.data;
     }
     final VersionCompareService service = serviceFactory.getCompareService(
-      dataService: dataService ?? HttpRemoteDataManager(),
+      dataService: dataService ?? const HttpRemoteDataManager(),
       bundleId: bundleResult.data ?? kEmpty,
       customLocalVersion: local,
       countryCode: countryCode,

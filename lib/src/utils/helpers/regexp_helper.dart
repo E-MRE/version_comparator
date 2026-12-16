@@ -1,5 +1,8 @@
 /// Patterns shared by version parsing and store requests.
-class RegExpHelper {
+final class RegExpHelper {
+  /// Creates a [RegExpHelper].
+  const RegExpHelper();
+
   /// Two ASCII letters used as a storefront country code.
   static final countryCode = RegExp(r'^[a-zA-Z]{2}$');
 

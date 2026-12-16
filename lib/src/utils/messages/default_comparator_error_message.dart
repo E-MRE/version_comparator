@@ -1,12 +1,9 @@
 import 'comparator_error_message.dart';
 
-class DefaultComparatorErrorMessage extends ComparatorErrorMessage
+final class DefaultComparatorErrorMessage extends ComparatorErrorMessage
     with VersionPolicyErrorMessage {
-  static DefaultComparatorErrorMessage? _instance;
-  static DefaultComparatorErrorMessage get instance {
-    _instance ??= DefaultComparatorErrorMessage._init();
-    return _instance!;
-  }
+  static const DefaultComparatorErrorMessage instance =
+      DefaultComparatorErrorMessage._init();
 
-  DefaultComparatorErrorMessage._init();
+  const DefaultComparatorErrorMessage._init();
 }

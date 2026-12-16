@@ -2,7 +2,7 @@ import '../constants/constants.dart';
 import 'regexp_helper.dart';
 
 /// Compares release precedence without treating invalid versions as equal.
-class VersionOrder {
+final class VersionOrder {
   /// Uses [defaultValue] for missing numeric components.
   const VersionOrder({this.defaultValue = kZero});
 

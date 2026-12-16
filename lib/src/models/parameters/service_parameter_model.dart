@@ -18,7 +18,7 @@ abstract class ServiceParameterModel {
   Duration get timeoutDuration => Duration(milliseconds: timeout.toInt());
 
   /// Configures a request with a millisecond timeout and optional headers.
-  ServiceParameterModel({
+  const ServiceParameterModel({
     required this.url,
     this.timeout = kDefaultTimeout,
     this.header,

@@ -2,15 +2,18 @@ import 'dart:convert';
 
 import 'package:version_comparator/version_comparator.dart';
 
-class MyVersionResponseModel extends EntityModel<MyVersionResponseModel> {
+final class MyVersionResponseModel extends EntityModel<MyVersionResponseModel> {
   @override
   final String responseBody;
 
   final Map<String, dynamic> jsonData;
 
-  MyVersionResponseModel({required this.jsonData, required this.responseBody});
+  const MyVersionResponseModel({
+    required this.jsonData,
+    required this.responseBody,
+  });
 
-  MyVersionResponseModel.empty() : jsonData = {}, responseBody = '';
+  const MyVersionResponseModel.empty() : jsonData = const {}, responseBody = '';
 
   factory MyVersionResponseModel.fromResponse(String body) {
     try {

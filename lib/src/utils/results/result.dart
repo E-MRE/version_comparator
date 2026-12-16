@@ -12,14 +12,14 @@ class Result {
   final String message;
 
   /// Creates a result with an explicit success flag.
-  Result({required this.isSuccess, required this.message});
+  const Result({required this.isSuccess, required this.message});
 
   /// Creates a successful result with an optional message.
-  Result.success({this.message = kEmpty}) : isSuccess = true;
+  const Result.success({this.message = kEmpty}) : isSuccess = true;
 
   /// Creates a failure result with a message.
-  Result.error({required this.message}) : isSuccess = false;
+  const Result.error({required this.message}) : isSuccess = false;
 
   /// Creates a failure result with an optional message.
-  Result.errorByEmptyMessage({this.message = kEmpty}) : isSuccess = false;
+  const Result.errorByEmptyMessage({this.message = kEmpty}) : isSuccess = false;
 }

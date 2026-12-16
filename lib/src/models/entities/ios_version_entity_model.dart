@@ -8,8 +8,9 @@ import 'entity_model.dart';
 part 'ios_version_entity_model.g.dart';
 
 @JsonSerializable()
-class IosVersionEntityModel extends EntityModel<IosVersionEntityModel> {
-  IosVersionEntityModel({this.resultCount, this.results, String? responseBody})
+final class IosVersionEntityModel extends EntityModel<IosVersionEntityModel> {
+  const IosVersionEntityModel(
+      {this.resultCount, this.results, String? responseBody})
       : responseBody = responseBody ?? kEmpty;
 
   @override

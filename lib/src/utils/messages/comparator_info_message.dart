@@ -1,5 +1,8 @@
 /// Localizable comparison messages and action labels.
 abstract class ComparatorInfoMessage {
+  /// Creates a comparator info message set.
+  const ComparatorInfoMessage();
+
   /// Message for a failed GET request.
   String get getDataError => 'Get Data Error';
 

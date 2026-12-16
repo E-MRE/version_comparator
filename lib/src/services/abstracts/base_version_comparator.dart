@@ -96,7 +96,7 @@ abstract class BaseVersionComparator
       localVersion: localVersion,
       customUpdateLink: customUpdateLink,
       onConvertVersion: onConvertVersion,
-      dataService: dataService ?? HttpRemoteDataManager(),
+      dataService: dataService ?? const HttpRemoteDataManager(),
     );
     setVersionComparator(service);
     return service.getVersion(customHeader: customHeader);

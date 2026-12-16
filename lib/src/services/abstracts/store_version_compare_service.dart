@@ -2,7 +2,7 @@ part of 'version_compare_service.dart';
 
 /// Shared conversion for stores that decode an entity before comparison.
 abstract class StoreVersionCompareService extends VersionCompareByQueryService {
-  StoreVersionCompareService({super.customLocalVersion});
+  const StoreVersionCompareService({super.customLocalVersion});
 
   /// Uses the same decoded entity for the version and update link.
   @protected

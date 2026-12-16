@@ -15,6 +15,9 @@ part 'store_version_compare_service.dart';
 
 /// Looks up a release from a single store using the selected transport.
 abstract class VersionCompareService with PackageInfoMixin, LaunchUrlMixin {
+  /// Creates a version compare service.
+  const VersionCompareService();
+
   /// Store identity and request parameters for this check.
   BaseStoreModel get store;
 
@@ -29,7 +32,7 @@ abstract class VersionCompareService with PackageInfoMixin, LaunchUrlMixin {
 /// Compares versions obtained from a GET response using caller-supplied parsers.
 abstract class VersionCompareByQueryService extends VersionCompareService {
   /// Uses the installed version unless a local override is provided.
-  VersionCompareByQueryService({String? customLocalVersion})
+  const VersionCompareByQueryService({String? customLocalVersion})
       : _customLocalVersion = customLocalVersion;
 
   final String? _customLocalVersion;

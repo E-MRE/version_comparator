@@ -4,7 +4,7 @@ import '../utils/constants/constants.dart';
 import 'column_by_space.dart';
 
 /// Centered loading indicator for inline comparison views.
-class DefaultCheckVersionProgress extends StatelessWidget {
+final class DefaultCheckVersionProgress extends StatelessWidget {
   /// Creates an inline indicator using the supplied size and spacing.
   const DefaultCheckVersionProgress({
     super.key,

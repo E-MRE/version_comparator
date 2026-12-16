@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-class ColumnBySpace extends StatelessWidget {
+final class ColumnBySpace extends StatelessWidget {
   const ColumnBySpace({
     super.key,
     required this.children,

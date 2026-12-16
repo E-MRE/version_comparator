@@ -1,10 +1,10 @@
 import 'package:version_comparator/version_comparator.dart';
 
-class MyStoreModel extends BaseStoreModel {
+final class MyStoreModel extends BaseStoreModel {
   @override
   final String appId;
 
-  MyStoreModel({required this.appId});
+  const MyStoreModel({required this.appId});
 
   @override
   String get storeUrl => 'https://itunes.apple.com/lookup';

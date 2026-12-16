@@ -34,7 +34,9 @@ VersionPolicyErrorMessage get kPolicyErrorMessage => switch (kErrorMessage) {
       _ => DefaultComparatorErrorMessage.instance,
     };
 
-class AppConstants {
+final class AppConstants {
+  const AppConstants._();
+
   static ComparatorInfoMessage? comparatorInfoMessage;
   static ComparatorErrorMessage? comparatorErrorMessage;
 

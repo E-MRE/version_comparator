@@ -9,7 +9,7 @@ import '../../abstracts/version_convert_service.dart';
 import '../http_remote_data_manager.dart';
 import 'android_version_convert_manager.dart';
 
-class AndroidVersionCompareManager extends StoreVersionCompareService {
+final class AndroidVersionCompareManager extends StoreVersionCompareService {
   AndroidVersionCompareManager({
     super.customLocalVersion,
     required this.dataService,
@@ -23,9 +23,9 @@ class AndroidVersionCompareManager extends StoreVersionCompareService {
     String? countryCode,
     required String bundleId,
   })  : store = AndroidStoreModel(bundleId, countryCode: countryCode),
-        dataService = HttpRemoteDataManager(),
+        dataService = const HttpRemoteDataManager(),
         versionConvertService =
-            versionConvertService ?? AndroidVersionConvertManager();
+            versionConvertService ?? const AndroidVersionConvertManager();
 
   @override
   final BaseStoreModel store;

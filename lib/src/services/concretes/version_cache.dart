@@ -9,9 +9,9 @@ import '../../utils/results/data_result.dart';
 import 'version_policy_records.dart';
 
 /// Stores the last valid remote release for a policy scope.
-class VersionCache {
+final class VersionCache {
   /// Uses the policy's clock for both expiration and write timestamps.
-  VersionCache({
+  const VersionCache({
     required String scope,
     required this.records,
     required this.clock,

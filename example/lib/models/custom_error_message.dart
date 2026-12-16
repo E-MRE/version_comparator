@@ -1,6 +1,8 @@
 import 'package:version_comparator/version_comparator.dart';
 
-class CustomErrorMessage extends ComparatorErrorMessage {
+final class CustomErrorMessage extends ComparatorErrorMessage {
+  const CustomErrorMessage();
+
   @override
   String get appNotFound => 'App not found in the store.';
 

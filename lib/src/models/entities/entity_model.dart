@@ -1,5 +1,8 @@
 /// A store response that can be decoded and serialized.
 abstract class EntityModel<TModel> {
+  /// Creates an entity model.
+  const EntityModel();
+
   /// Original response text.
   String get responseBody;
 

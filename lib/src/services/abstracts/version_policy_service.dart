@@ -5,6 +5,9 @@ import '../../utils/results/data_result.dart';
 
 /// Controls remote lookups and the presentation of optional or required updates.
 abstract class VersionPolicyService {
+  /// Creates a version policy service.
+  const VersionPolicyService();
+
   /// Maximum age of a saved lookup. Null disables caching.
   Duration? get cacheDuration;
 
