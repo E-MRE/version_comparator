@@ -66,8 +66,8 @@ class VersionComparator extends BaseVersionComparator
     String? customLocalVersion,
   }) async {
     final platform = await getPlatform();
-    final factory = VersionCompareServiceFactory(platform: platform);
-    if (!factory.isSupported) {
+    final serviceFactory = VersionCompareServiceFactory(platform: platform);
+    if (!serviceFactory.isSupported) {
       return DataResult.error(
           message: kErrorMessage.platformNotSupportedForThis);
     }
@@ -82,7 +82,7 @@ class VersionComparator extends BaseVersionComparator
       return DataResult.error(message: bundleResult.message);
     }
 
-    final service = factory.getCompareService(
+    final service = serviceFactory.getCompareService(
       dataService: dataService ?? HttpRemoteDataManager(),
       bundleId: bundleResult.data ?? kEmpty,
       customLocalVersion: customLocalVersion,
