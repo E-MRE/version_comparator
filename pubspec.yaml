@@ -3,6 +3,12 @@ description: Compare Flutter app versions with Google Play, the App Store, AppGa
 repository: https://github.com/E-MRE/version_comparator
 issue_tracker: https://github.com/E-MRE/version_comparator/issues?q=is%3Aopen
 version: 2.0.0
+topics:
+  - version
+  - app-update
+  - force-update
+  - app-store
+  - play-store
 
 environment:
   sdk: '>=3.4.1 <4.0.0'
